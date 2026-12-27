@@ -1,5 +1,5 @@
 // The park behind Brad: ads on the fence, far apart, and one small thing at a time in the distance, with quiet in between.
-// Nothing in here can be bumped into. The bar is DOUG, CALL YOUR BROTHERS and the giraffe.
+// Nothing in here can be bumped into. Few, far back and calm. The bar is DOUG, CALL YOUR BROTHERS and the giraffe.
 import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,{sin,cos,abs,max,PI}=Math;
 //             picture, x, width. Never two on the screen
