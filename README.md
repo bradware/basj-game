@@ -41,7 +41,7 @@ This is a personal project, shared so you can look at it. The characters are bas
 ## Bringing in a new version
 
 1. Put the new version on the website first.
-2. On a computer that can see the project's storage, run `python3 repo-tools/copy-in.py` in a clone of this repo. It copies a file only if the website already serves the same one, leaves out the two songs, and stops if it finds an email address, a key or a private link.
+2. On a computer that can see the project's storage, run `python3 repo-tools/copy-in.py` in a clone of this repo. It copies a file only if the website already serves the same one, leaves out the two songs and a few working notes in the code, and stops if it finds an email address, a key, a private link or a new note that quotes someone.
 3. Read through `git diff`, commit with a line on what changed for the player, push a branch and open a pull request.
 
 Don't edit the game here directly. The next copy would overwrite it.

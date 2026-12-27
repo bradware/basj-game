@@ -2,8 +2,10 @@
 export const END=72;
 // the recorded voices: 0 is off, 1 plays the recordings in vo/ (made by voicepack.py). Stays 0 until the voices and the lines are approved
 export const VOICES=0;
-// 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
+// 1 only in the private version: a button on the start screen that goes straight to the last fight, and one that changes when Ryan talks out loud. Must be 0 on the website
 export const PREVIEW=0;
+// when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
+export const RYAN_TALKS=0;
 // the three versions of him
 export const BRADS={26:{name:'2026 Brad',say:'Brad',f:'brad'},27:{name:'2027 Brad',say:'Brad',f:'brad27',wide:1.15},28:{name:'2028 Big Sexy',say:'Big Sexy',f:'brad28'}};
 // the order he meets them. go: what he does once you've checked in
@@ -13,25 +15,25 @@ export const LEVEL={
   solid:[[14.4,0],[23.0,1],[31.4,2],[34.0,3],[36.6,4],[45.0,0],[54.2,1],[56.5,0],[66.6,1]],            // 0 blue cooler, 1 red cooler, 2 to 4 bleachers one to three steps high
   slips:[[11.6,'b'],[20.6,'w'],[25.0,'b'],[43.4,'b',1.7],[47.0,'w'],[52.6,'b',2.0],[57.4,'n'],[62.6,'b'],[64.2,'w'],[69.0,'b',2.0]],   // b baseball, w wooden bat, n blue bat; a third number makes it roll at you
   arcs:[[3.4,3,.9],[11.6,3,.95,.55,.6],[14.4,5,1.05,.75],[20.6,3,.95,.55,.6],[23.0,5,1.05,.75],[31.4,2,1.35,0,.8],[34.0,2,1.77,0,.8],[36.6,3,2.2,0,.75],[45.0,5,1.05,.75],[47.0,3,.95,.55,.6],[55.3,6,1.2,.8],[57.4,3,.95,.55,.6],[63.4,5,.95,.6,.7],[66.6,5,1.05,.75]],
-  trees:[[-3.4,0],[10.6,1],[21.4,0],[33.0,1],[44.2,0],[52.4,1],[63.2,0],[85,1]],leaves:[1.5,16,30,47,58,66],benches:[4.6,15.2,30.4,46.8,59.4,66.8],piles:[1.2,24.6,43.2,61.8],bases:[5.2,36.2,65.2],glove:41.9};
+  trees:[[-3.4,0],[10.6,1],[21.4,0],[33.0,1],[44.2,0],[52.4,1],[63.2,0],[85,1]],leaves:[1.5,16,30,47,58,66],benches:[4.6,15.2,30.4,46.8,59.4,66.8],piles:[1.2,24.6,61.8],bases:[5.2,36.2,65.2],glove:41.9};
 // who speaks: b Brad, o the guy, v the camera man. Two texts means Spanish with subtitles.
 // The guys do the talking. Brad only gets a line when it sets something up.
 // Extras: look (change outfit), t (seconds), g (cut to a whole-body shot), do (hair, socks)
 export const TALK={
   // one line to send you off, then his joke while you are already walking. Rei answers it later
   vid:[['v','Go say hey to everybody. Act natural.',{t:1.9}],['v','What’s the difference between Mexicans and Puerto Ricans?',{t:2.4}],['b','I don’t know.',{t:1.1}],['v','Me either.',{t:1.8}]],
-  ant:[['o','Ciao, bello! Look at you. Now look at me.',{t:3}],['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],['v','Same flag.',{t:2.2}],['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
-  lac:[['o','Just ran a marathon, mate. Forty-two fucking kilometres.',{t:3.2}],['b','How was it?',{t:1.6}],['o','Horrible. My legs are still cooked.',{t:2.8}],['o','Anyway. Avengers: Doomsday. You, me, large popcorn.',{t:3.2}],['b','Or we could go to Soho tomorrow.',{t:2.4}],['o','Last time you trapped me. Four hours. I was holding your bags, cunt.',{t:3.8}],['b','You really helped, though.',{t:2}],['o','Someone had to. You own nine singlets and no sleeves.',{t:3.2}],['o','And yeah, alright. Everybody looks at the package.'],['b','I wasn’t looking.',{t:1.9}],['o','The box, dickhead.',{t:2.6,g:'box'}],['o','…Eyes up here, Brad.',{t:2.6}]],
-  rei:[['o',['Hoy, Giancarlo Stanton. Punto.','Today, Giancarlo Stanton. Period.'],{t:2.8}],['v','He doesn’t look Mexican.'],['o','I’m from Puerto Rico.',{t:2.4}],['v','Finally. So what’s the difference?'],['o','About two thousand miles, bro.',{t:2.8}],['o',['Juan Pa ha estado preguntando por ti, bro.','“Juan Pa” has been asking about you, bro.']],['o',['Pero ustedes dos juntos en un mismo cuarto son demasiado poderosos.','But y’all are too powerful together in one room.']],['o',['Tengo que mantenerte lejos de mis amigos puertorriqueños.','I have to gatekeep you from my Puerto Rican friends.']],['o',['La última vez cantaste Bad Bunny tres horas.','Last time you sang Bad Bunny for three hours.'],{t:3}],['o',['Una sola canción.','One song.'],{t:2.2}],['o',['Este año casi lo teníamos, mano. Casi.','We almost had it this year, man. Almost.'],{t:3}],['o',['Pero Stanton va a volver. Más grueso que nunca.','But Stanton will be back. Thicker than ever.'],{t:3.2}],['b','You know this is softball, right?'],['o',['…¿No es fútbol?','…It’s not soccer?'],{t:2.4}],['o',['Aun así, segundo mejor día de mi vida. El primero, TKE Polar Beach Party, 2012.','Still, second best day of my life. First is TKE Polar Beach Party, 2012.']],['o',['Brutal, mano. Brutal.','Amazing, man. Amazing.'],{t:2.4}]],
-  ban:[['b','Can you play us something?'],['o','Happy or sad?'],['v','Can we get a shot of the shoes?'],['o','Yeah bro, the lemon pepper steppers.',{g:'shoes',t:3}],['o','You mind taking yours off? I live here.',{do:'socks',t:2.8}],['o','Third tree past the boathouse. The one that hums.'],['o','There were four of us in the band.',{t:2.8}],['b','What happened to them?'],['o','…Happy or sad?',{t:2.8}]],
+  ant:[['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],['v','Same flag.',{t:2.2}],['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four AM playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
+  lac:[['o','Just ran a marathon, mate. Forty-two fucking kilometres.',{t:3.2}],['b','How was it?',{t:1.6}],['o','Horrible. My legs are still cooked.',{t:2.8}],['o','Anyway. Avengers: Doomsday. You, me, large popcorn.',{t:3.2}],['b','Or we could go to Soho tomorrow.',{t:2.4}],['o','Last time you trapped me. Four hours. I was holding your bags, cunt.',{t:3.8}],['b','You really helped, though.',{t:2}],['o','Someone had to. You need trousers, dude.',{t:3.2}],['o','And yeah, alright. Everybody looks at the package.'],['b','I wasn’t looking.',{t:1.9}],['o','The box, dickhead.',{t:2.6,g:'box'}],['o','…Eyes up here, Brad.',{t:2.6}]],
+  rei:[['o',['Hoy, Giancarlo Stanton. Punto.','Today, Giancarlo Stanton. Period.'],{t:2.8}],['v','He doesn’t look Mexican.'],['o','I’m from Puerto Rico.',{t:2.4}],['v','Finally. So what’s the difference?'],['o','About two thousand miles, bro.',{t:2.8}],['o',['Juan Pa ha estado preguntando por ti, bro.','“Juan Pa” has been asking about you, bro.']],['o',['Pero ustedes dos juntos en un mismo cuarto son demasiado poderosos.','But y’all are too powerful together in one room.']],['o',['Tengo que mantenerte lejos de mis amigos puertorriqueños.','I have to gatekeep you from my Puerto Rican friends.']],['o',['La última vez cantaste Bad Bunny tres horas.','Last time you sang Bad Bunny for three hours.'],{t:3}],['o',['Una sola canción.','One song.'],{t:2.2}],['o',['Este año casi lo teníamos, mano. Casi.','We almost had it this year, man. Almost.'],{t:3}],['o',['Pero Stanton va a volver. Más grueso que nunca.','But Stanton will be back. Thicker than ever.'],{t:3.2}],['b','You know this is softball, right?'],['o',['…¿No es fútbol?','…It’s not soccer?'],{t:2.4}],['o','Still, second best day of my life. First is TKE Polar Beach Party, 2012.'],['o',['Brutal, mano. Brutal.','Amazing, man. Amazing.'],{t:2.4}]],
+  ban:[['b','Can you play us something?'],['o','Happy or sad?'],['v','Can we get a shot of the shoes?'],['o','Yeah bro, the lemon pepper steppers.',{g:'shoes',t:3}],['o','You mind taking yours off? I live here.',{do:'socks',t:2.8}],['o','Third tree past the boathouse. The one that hums.'],['o','There were four of us in the band.',{t:2.8}],['b','What happened to them?'],['o','…Happy or sad, bro?',{t:2.8}]],
   dou:[['o','Hang on. The hair’s doing something today.',{do:'hair',t:3}],['o','I’ve got a whole evening look, too. Turtleneck. Wanna see?',{do:'hair',t:3.6,tease:'Two people asked for my number in that. One was my dentist.'}],['b','I thought you were bringing a six-pack.'],['o','I did.',{g:'absB',t:3}],['o','Runs in the family. Me and my brothers, we all played college baseball.'],['b','You played college baseball?',{t:2.2}],['o','My brothers did. So, yeah.',{do:'hair',t:3.2}],['o','And we all ran the same triathlon. So it’s even.'],['o','Anyway. How are the pots and pans?'],['o','Shh. Don’t move.',{do:'bino',t:2.8}],['o','Red-tailed hawk. Female. She’s looking right at my hair.',{do:'bino',t:3.8}],['b','You brought binoculars to softball?'],['o','I brought softball to bird watching.',{t:3.2}],['o','Anyway. You’ve got one pan, Brad, and it’s got a sticker on it.'],['o','A man needs stainless. I’m taking you.']],
-  tre:[['o','I just had a kid. The diaper pail’s across the room.',{t:3.2}],['o','That’s practice.',{t:2}],['b','You gonna teach Poppy to say “Pale Anaconda”?'],['o','Nah, same thing Blue calls me.'],['o','Daddy.',{t:2.8,g:'baby'}],['o','I also started a company. What’s your token spend per month?'],['b','Is that a real snake?'],['o','That’s Human Resources.',{t:2.4}],['o','We should start one together. Ready?',{t:2.6}],['o','Uber, but you drive.',{t:2.8}],['b','That’s just driving.',{t:2.2}],['o','See? You already get it.',{t:2.6}],['o','My wife says I need to lose ten pounds.'],['o','But I don’t bring sand to the beach.',{t:3}],['o','Hang on. Sand, delivered to the beach.',{t:2.8}],['o','Write that down.',{t:2}]],
+  tre:[['o','I just had a kid. That’s why my 3 ball was so good today.',{t:4}],['o','Father of the Year.',{t:2}],['b','You gonna teach Poppy to say “Pale Anaconda”?'],['o','Nah, same thing the Blue Team calls me.'],['o','Daddy.',{t:2.8,g:'baby'}],['o','I also started a company. What’s your token spend per month?'],['b','Is that a real snake?'],['o','That’s Human Resources.',{t:2.4}],['o','We should start one together. Ready?',{t:2.6}],['o','Uber, but you drive.',{t:2.8}],['b','That’s just driving.',{t:2.2}],['o','See? You already get it.',{t:2.6}],['o','Okay. Shared parachutes.',{t:2.4}],['b','Shared how?',{t:1.8}],['o','Two people. One parachute.',{t:2.4}],['o','I’m still working on it.',{t:2.2}],['o','My wife says I need to lose ten pounds.'],['o','But I don’t bring sand to the beach.',{t:3}],['o','Hang on. Sand, delivered to the beach.',{t:2.8}],['o','Write that down.',{t:2}]],
   tri:[['b','Tripp! Toss me one?'],['o','Can’t. It’s my wedding day.',{t:2.2}],['o','I have to go get married now.',{t:2.4}]]};
 // the other outfit is a bonus: the game asks you to try it, and this is what happens
 // The button is there from the first line for both of them. The line marked tease is his own offer; once you have seen the look, he says the words in tease instead.
 // bye: closing lines to leave out if he still has things to say
 export const LOOK={
-  ant:{n:'a',ask:'Alternate skin',bye:1,l:[['o','Same guy. They just rounded up.',{t:2.8}],['b','Can I have that?',{t:2.4}],['o','',{look:'b',g:'antB',t:3}],['b','The ball.',{t:1.8}],['o','It’s load-bearing. It’s holding up the whole event.',{g:'antB',t:3.4}],['o','Love you, buddy. Go say hey to the boys.',{t:3}]]},
+  ant:{n:'a',ask:'Alternate skin',bye:1,l:[['o','Same guy. They just rounded up.',{t:2.8,jig:.95}],['b','Can I have that?',{t:2.4}],['o','',{look:'b',g:'antB',t:3,jig:.6}],['b','The ball.',{t:1.8}],['o','I know what you’re thinking. It’s real and it’s powerful.',{g:'antB',t:4.6,jig:1}],['o','Love you, buddy. Go say hey to the boys.',{t:3}]]},
   dou:{n:'alt',ask:'Alternate skin',l:[['o','There he is. The evening version.',{do:'hair'}],['o','This is the winter six-pack.',{g:'abs',t:3.4}],['o','You got a beer, though?',{do:'hair'}],['b','I thought you weren’t drinking.'],['o','I’m not.',{t:1.6}],['o','It’s for my butt.',{t:2.4}],['o','Just a sip, bro. Tilt it.',{g:'flip',t:3.8}],['b','Doug. There are families here.',{t:2.4}],['o','Is it hot in here or is it the turtleneck? It’s the turtleneck.',{do:'hair'}]]}};
 // keep talking and there is always more. Each entry is its own little ramble; they come up in a random order until all of them have been heard
 export const MORE={
@@ -75,7 +77,7 @@ export const MORE={
     [['o','There’s a Dutch word. Gezellig.'],['o','It means this.',{t:2.4}]],
     [['o','I put two stroopwafels in your bag.'],['o','Don’t thank me. Chew.',{t:2.6}]],
     [['o','One day I’ll show Remy all of this.'],['o','Not the Doug part.',{t:2.6}]]],
-  lac:[[['b','Can you say one sentence without swearing?'],['o','Yeah.',{t:1.7}],['o','…Shit.',{t:2}]],
+  lac:[[['b','What’s in the box?'],['o','Trousers, mate.',{t:2,g:'box'}],['o','They’re for you.',{t:2.4}]],
     [['o','Best Avenger. Spider-Man.',{t:2.4}],['o','Say Hawkeye and we’re done here.',{t:3}]],
     [['o','I’ve seen Doomsday twice.'],['b','Don’t spoil it.',{t:1.7}],['o','It’s got Avengers in it.',{t:2.8}]],
     [['o','You pay for a marathon, and at the end you get a banana.'],['o','Two-hundred-dollar banana.',{t:2.8}]],
@@ -84,9 +86,9 @@ export const MORE={
     [['o','Spider-Man fought Thanos in his pajamas.'],['o','I ran a marathon in shorts. Same thing.',{t:3}]],
     [['o','I grew up with spiders bigger than Spider-Man.'],['o','Ours was called Greg.',{t:2.4}]],
     [['o','I learned this game this morning.'],['o','It’s cricket for blokes with somewhere to be.',{t:3.2}]],
-    [['o','My mum’s gonna play this.'],['o','Hi, Mum. Sorry about the language.',{t:3}]],
-    [['o','Back home, “cunt” is a compliment.'],['b','Aw. Thanks, man.',{t:1.9}],['o','Not that time.',{t:2.2}]],
-    [['o','Ryan wants one clean take.'],['o','We’re on take bloody thirty.',{t:2.8}]],
+    [['o','My mum’s gonna play this.'],['o','Hi, Mum. Yes, I’m eating.',{t:3}]],
+    [['o','Back home, “You right, mate?” means “I love you.”'],['b','Aw. Thanks, man.',{t:1.9}],['o','No. Are you right? You look cooked.',{t:3}]],
+    [['o','Ryan wants one clean take.'],['o','I just ran forty-two K, mate. Nothing’s clean.',{t:3.2}]],
     [['o','That squirrel said good morning to me.'],['o','Back home he’d have my wallet.',{t:3}]],
     [['o','Did I tell you about basketball in Corsica? All those spicy mamacitas in Spain and I just kept it all in.'],['o','Team performance? C minus.',{t:2.4}],['o','Personal performance? Ten out of ten.']],
     [['o','Thor’s Australian, you know.'],['o','I’ve seen him at the shops.',{t:2.8}]],
@@ -95,11 +97,11 @@ export const MORE={
     [['b','They have a sale on Prince Street.'],['o','No.',{t:1.5}],['o','Nine singlets, Brad. You tried on nine.',{t:3}]],
     [['o','Alright, it’s shin pads.',{t:2.4,g:'box'}],['o','Rei told me it was bloody soccer.',{t:2.8,g:'box'}]],
     [['o','With great power comes great responsibility.'],['o','With a great mustache comes free beers, mate.',{t:3}]],
-    [['o','Nothing in New York’s tried to bite me.'],['o','Except that goose. Fuck that goose.',{t:2.8}]]],
+    [['o','Nothing in New York’s tried to bite me.'],['o','Except that goose. He knows what he did.',{t:2.8}]]],
   rei:[[['o',['Bad Bunny es mi primo.','Bad Bunny is my cousin.']],['b','Wait, really?',{t:1.7}],['o',['En Puerto Rico todos somos primos de Bad Bunny.','In Puerto Rico, everybody is Bad Bunny’s cousin.']]],
     [['o',['Stanton debería salir a batear con Bad Bunny.','Stanton should walk up to Bad Bunny.']],['o',['Yo lloraría. El pitcher lloraría.','I’d cry. The pitcher would cry.']]],
     [['b','What’s Juan Pa up to?',{t:1.9}],['o',['¿Ves? Por esto no te digo nada.','See? This is why I don’t tell you anything.']]],
-    [['o',['En la Polar Beach Party había arena dentro y nieve fuera.','At Polar Beach Party there was sand inside and snow outside.']],['o',['Todavía me sale arena de los zapatos.','I still get sand out of my shoes.']]],
+    [['o','At Polar Beach Party there was sand inside and snow outside.'],['o','I still get sand out of my shoes.']],
     [['o',['Esta pelota es muy pequeña.','This ball is very small.'],{t:2.4}],['o',['Y de soft no tiene nada.','And there’s nothing soft about it.'],{t:2.6}]],
     [['b','Why are you wearing a Mets hat?'],['o',['¿Cuál gorra?','What hat?'],{t:1.8}],['o',['…Brad. ¿Qué hiciste?','…Brad. What did you do?'],{t:3.2,g:'hat'}]],
     [['o',['Me enamoré cuando vi correr a Stanton.','I fell in love when I saw Stanton run.'],{t:3}],['o',['Bueno. Caminar.','Well. Walk.'],{t:2}]],
@@ -110,7 +112,16 @@ export const MORE={
     [['o',['Llevo cuatrocientos toques.','That’s four hundred touches.'],{t:2.4}],['o',['Nadie los cuenta. Yo sí.','Nobody’s counting. I am.'],{t:2.6}]],
     [['o',['El año que viene ganamos.','Next year we win it.'],{t:2.4}],['o',['Lo digo todos los años.','I say that every year.'],{t:2.4}]],
     [['b','What position do you play?'],['o',['Delantero centro.','Striker.'],{t:2}],['o',['Dije lo que dije.','I said what I said.']]],
-    [['o',['No puedo decir quién estuvo en la Polar Beach Party.','I can’t say who was at Polar Beach Party.']],['o',['Hay un acuerdo.','There’s an agreement.'],{t:2.4}]]],
+    [['o','I can’t say who was at Polar Beach Party.'],['o','There’s an agreement.',{t:2.4}]],
+    [['o','Warehouse party in Williamsburg. Doors at two a.m.'],['o','There are no doors.',{t:2.4}]],
+    [['o','One time it was just a warehouse, bro.'],['o','I moved boxes till six. Great night.',{t:3}]],
+    [['o','I left my jacket at a warehouse in Williamsburg.'],['o','It pays rent there now.',{t:2.6}]],
+    [['o','That DJ played one song for four hours.'],['o','I cried twice.',{t:2.2}]],
+    [['o','In Williamsburg nobody dances. They nod.'],['o','I nodded till sunrise.',{t:2.6}]],
+    [['o','The bouncer asked who I know.'],['o','I said I’m Bad Bunny’s cousin. So was he.',{t:3.2}]],
+    [['o','TKE Polar Beach Party, 2012.'],['o','My phone still connects to the Wi-Fi.',{t:2.8}]],
+    [['o','Polar Beach dress code. Swim trunks and a parka.'],['o','That’s black tie, bro.',{t:2.6}]],
+    [['o','I learned to juggle at Polar Beach.'],['o','It was a snowball.',{t:2.4}]]],
   ban:[[['o','We were called Long Meadow.'],['o','We never played indoors.',{t:2.6}]],
     [['o','The wristband’s from our last show.'],['o','It hasn’t ended.',{t:2.8}]],
     [['o','These loafers were our bass player’s.',{t:3,g:'shoes'}],['b','Where’s he now?'],['o','Barefoot, I guess.',{t:2.6}]],
@@ -180,11 +191,12 @@ export const MORE={
     [['o','It’s White ninety-nine, Blue nothing.'],['o','Might be over. I’m not getting up to check.',{t:3}]],
     [['o','I have a company, a baby and a snake.'],['o','My wife says that’s a lawsuit.',{t:2.8}]],
     [['o','You ever think about scaling?'],['b','The company?'],['o','The snake.']],
-    [['b','Is the baby okay with the noise?'],['o','Shh.',{t:1.4}],['o','No, sorry. Reflex.']]]};
+    [['b','Is the baby okay with the noise?'],['o','Shh.',{t:1.4}],['o','No, sorry. Reflex.']],
+    [['o','Diapers on the blockchain.'],['b','Why?',{t:1.6}],['o','So nobody can ever change them.',{t:3}]]]};
 // when Lachie has truly run out
-export const DRY={lac:[[['o','…Cunt.',{t:2}]],[['o','Yeah, nah. Cunt.',{t:2.2}]],[['b','You out of things to say?'],['o','Cunt.',{t:1.8}]],[['o','You’re a good cunt, Brad.',{t:2.4}]]]};
+export const DRY={lac:[[['o','…Reckon it’ll rain?',{t:2.4}]],[['o','Yeah, nah. Nah, yeah. …Yeah.',{t:3}]],[['b','You out of things to say?'],['o','Mate, I ran out at kilometre thirty.',{t:2.8}]],[['o','You’re a good cunt, Brad.',{t:2.4}]]]};
 // what the camera man mutters while he follows. He is always the idiot, nobody else is the joke.
-// the user's own joke: he tells it to nobody in particular while you walk
+// he tells it to nobody in particular while you walk
 export const MUTTER=['I don’t see color. That’s why the footage looks like this.','I’m allowed to say that. I did spring break in San Juan.','I asked Rei which part of Mexico Puerto Rico is in. He walked away.','My barber’s Puerto Rican, so legally I’m fine.','I took a DNA test. There’s two jokes I’m allowed to tell.','Is it still offensive if I’m behind the camera?','People say I’m ignorant. I’ve never even heard of them.','My grandpa had a word for this. Mom made us sell the house.','You can’t cancel me. I’m freelance.','I did an accent in a job interview once. It was for a bank.','My uncle taught me that one. He’s not allowed at Epcot.','I said “no offense” first. That’s how insurance works.','I celebrate every culture that has a snack.','HR told me to stop saying “you people.” There was one guy in the room.','We’ll fix it in the edit. HR said that’s not a thing.','I read half a book about it. The brave half.','I’m one-eighth everything. I rounded up.','It’s not offensive if I whisper it. That’s the law.','That joke killed at my cousin’s wedding. Marriage didn’t make it either.','I’d never say that one on camera. Wait.'];
 export const OUCH=['Ow. Still rolling.','Can you do that again? I wasn’t in focus.','Okay. That’s fair.','Not the lens!','That’s going in the documentary.','I have a condition. It’s my personality.','Is this because of the joke?','My lawyer’s also my roommate, so watch it.'];
 // when you stand around too long
@@ -204,14 +216,15 @@ export const TRIP={
   field:[['b','Okay. Boys trip.'],['rei',['¿De quién es el jet?','Whose jet is this?']],['b','We had orange money left over.',{t:2.6}]],
   air:[['ban','This is your captain. I live in the park.'],['lac','Is there champagne?',{t:1.9}],['b','There’s oranges.',{t:1.8}],['dou','What’s the bird situation?',{t:2.2}],['tri','My wedding started ten minutes ago.'],['tre','Pitch. Shared parachutes.',{t:2.4}],['lac','Mate, why’s the camera guy taped to the roof?'],['v','I’M THE DRONE SHOT!',{t:2.4}],['ban','We’ve reached cruising altitude. We are now landing.',{t:3.4}]],
   isle:[['rei',['Esto es Staten Island.','This is Staten Island.'],{t:2.6}],['b','It’s an island.',{t:2}],['tre','We took a private jet. From Brooklyn.',{t:2.6}],['b','There was traffic on the bridge.',{t:2.4}],['dou','Gull.',{t:1.9}],['lac','I STARTED here this morning! I ran AWAY from here!'],['ant','My cousin lives here. Nobody tell my cousin.'],['v','Can we land again? I had the lens cap on.'],['b','The ferry home is free.',{t:2.4}]]};
-// Small sad things to do on the way: where, the button, what it does. The last one is the end of it. A fourth value hangs his head.
+// Small sad things to do on the way: where, the button, what it does. The last one is the end of it. Then: hangs his head, a special effect, how often Watch it presses the button, and whose it is.
 export const SPOTS=[
-  [4.6,'Sit down',['You can’t sit. You’re the organizer.','You thought about sitting. That was nice.']],
-  [13.0,'Read the ad',['You read the ad. You are now a user.','You read the terms. You are now an employee.']],
-  [21.4,'Hug the tree',['You hugged the tree. It let go first.']],
-  [46.8,'Cry',['You cried.','You cried again. People are being nice about it.','Out of tears. More tears in BASJ Premium.'],1],
-  [61.6,'Feel something',['Nothing happened.','Something happened. It was hunger.'],1],
-  [66.8,'Think about the future',['You saw 2027. Bring a bigger singlet.']]];
+  [4.6,'Stretch',['You pulled something.','You pulled the other one.'],1],
+  // Anthony and his pint: two goes at it, and he is out by half a letter both times
+  [10.9,'Split the G',[
+    [['o','Watch this. I’m gonna split the G.',{do:'pint'}],['o','',{do:'sip',t:3.5}],['o','Split it.',{do:'show',t:2}],['b','That’s the top of the G.',{g:'gee',t:2.6}],['b','',{g:'gee',t:3.4}],['o','Twelve? Out of ten?',{do:'show',t:2.8}]],
+    [['o','Again. Watch.',{do:'pint',t:2}],['o','',{do:'sip',t:3.5}],['b','That’s the bottom of the G.',{g:'gee',n:2,t:2.6}],['b','',{g:'gee',n:2,t:3.4}],['o','One on top, one on the bottom. That’s a split.',{do:'show',t:3.8}]]],0,0,1,'ant'],
+  [43.8,'Check the mail',['A letter for you: “Keens Steakhouse. Tonight, 7 PM. Your table is confirmed.”','“P.S. Ryan is not on the reservation.”'],0,0,1],
+  [61.6,'Feel something',['Nothing happened.','Something happened. It was hunger.'],1]];
 // when he goes down
 export const FELL=['−3 oranges. −1 dignity.','You fell. The grass was expecting you.','−1 dignity. Balance: 0.','You fell again. This is your process.'];
 // what they say when you kick them, in turn. uno: Rei counts, Brad is the ball. zzz: Trevor doesn't wake up

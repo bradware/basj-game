@@ -1,49 +1,100 @@
-// The background: banners on the fence for companies nobody should start, flyers on the trees, and a few things to spot.
-// Nothing in here can be bumped into, and nothing in here is a real company.
-import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {ss} from './actor.js';
-const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t;
-//             picture, x, width
-const BANNERS=[['sand',-.95,2.35],['lekker',6.72,1.95],['snorp',12.7,2.0],['sleeves',22.95,1.9],['films',38.95,1.95],['rydnt',50.95,1.7],['bench',55.35,2.3],['ssingles',64.88,1.95],['pale',69.45,2.15]];
-const FLYERS=[['fly3',10.6],['fly1',33.0],['fly2',44.2],['fly4',63.2]];
-const SIGNS=[[31.7,-5.2],[38.4,-6.6],[45.6,-5.4],[54.1,-6.2],[61.2,-5.4],[68.9,-6.6]];
+// The park behind Brad: ads on the fence, far apart, and one small thing at a time in the distance, with quiet in between.
+// Nothing in here can be bumped into. The bar is DOUG, CALL YOUR BROTHERS and the giraffe.
+import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';
+const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,{sin,cos,abs,max,PI}=Math;
+//             picture, x, width. Never two on the screen
+const BANNERS=[['booty',6.72,1.9],['gas',22.95,1.82],['biz',28.75,1.6],['oops',38.95,1.9],['keens',50.75,1.96],['chutes',57.2,1.8],['enron',69.45,1.9]];
 // where the goose turns up next, always a little closer
-const GOOSE=[[2.6,-15],[14.4,-12],[25.6,-10],[36.4,-8],[47.6,-6.4],[57.55,-4.6],[70.55,-1.95],[78.0,-1.75]];
+const GOOSE=[[2.6,-15],[14.4,-12],[25.6,-10],[47.6,-6.4],[57.55,-4.6],[70.55,-1.95],[78.0,-1.75]];
+const QUIET=6;// seconds of nothing between two things. Watch it stops for each of them, so there it can be shorter
 export function makeAds(X){
-  const{scene,ads,eggs,crew,RUN,tall}=X,by=n=>crew.find(c=>c.n===n);for(const t of[ads,eggs]){t.anisotropy=8}
-  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1}={})=>{const s=SHEET.ads[2][name]?'ads':'eggs',[W,H,P]=SHEET[s],[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(0,h/2,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:s==='ads'?ads:eggs,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
+  const{scene,ads,eggs,crew,tall}=X;for(const t of[ads,eggs]){t.anisotropy=8}
+  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const s=SHEET.ads[2][name]?'ads':'eggs',[W,H,P]=SHEET[s],[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:s==='ads'?ads:eggs,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
   // tied to the fence, between its posts and the benches in front
-  for(const[n,x,w]of BANNERS){const m=pic(n,w,{x,z:-2.965,o:2.1,c:0xf4ece6});m.position.y=1.38-m.h}
-  for(const[n,x]of FLYERS)pic(n,.60,{x:x+.02,y:1.16,z:-2.52,o:1.58,c:0xf0e6e0});
-  const signs=SIGNS.map(([x,z])=>{const m=pic('yard',1.3,{x,z,o:1.2+z*.01,c:0xf2ece8});m.visible=false;return m});let vote=0;
-  // ---- the plane: a new message every time it comes round
-  const fly=new T.Group,pl=pic('plane',2.5,{o:-10,foot:0}),rope=new T.Mesh(new T.PlaneGeometry(1.1,.05),new T.MeshBasicMaterial({color:0x221619}));rope.renderOrder=-10.1;const LEN={},strips=[0,1,2,3,4,5].map(i=>{const p=SHEET.eggs[2]['strip'+i],w=1.02*p[2]/p[3],m=pic('strip'+i,w,{o:-10,foot:0,seg:28});m.base=Float32Array.from(m.geometry.attributes.position.array);m.visible=false;fly.add(m);LEN[i]=w;return m});
-  scene.remove(pl);fly.add(pl,rope);scene.add(fly);fly.visible=false;let off=0,wait=7,cur=null,seen=[],ft=0;const next=()=>{if(by('rei').done&&!seen.includes(2))return 2;if(!by('tri').done&&seen.length&&!seen.includes(1))return 1;const l=[0,3,4,5].filter(i=>!seen.includes(i));if(!l.length){seen=[];return next()}return l[0]};
-  // ---- the goose, the hawk, the penguin, the marathon, and gone fishing
-  const goose=pic('goose',.95,{x:GOOSE[0][0],z:GOOSE[0][1],o:1.15});let gi=0,gb=0;
-  const hawk=pic('hawk',1.5,{o:.6,foot:0});const HX=by('dou').x;
-  const peng=pic('penguin',1.02,{x:by('rei').x+4.2,z:-12.5,o:1.1});peng.rotation.z=0;
-  const dog=new T.Group,hb=pic('hdb',.98,{o:1.142}),lim=(n,w,o,px,py)=>{const m=pic(n,w,{o,foot:0});m.geometry.translate(m.w*(.5-px),-m.h*(.5-py),0);scene.remove(m);dog.add(m);return m},LK=.98/240;scene.remove(hb);dog.add(hb);hb.position.y=.50;
-  const l1=lim('hdl',104*LK,1.141,.34,.09),l2=lim('hdl',104*LK,1.14,.34,.09),a1=lim('hda',120*LK,1.143,.16,.18),a2=lim('hda',120*LK,1.139,.16,.18);l1.position.set(-.10,.76,0);l2.position.set(.10,.76,0);a1.position.set(-.16,1.44,0);a2.position.set(.22,1.46,0);scene.add(dog);dog.visible=false;let run=0;
-  const pond=pic('pond',5.4,{x:47.2,y:.02,z:-21,o:.9}),nof=pic('nofish',1.5,{x:49.6,z:-20.6,o:.95}),rod=new T.Group;{const mk=(w,h,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c}));m.renderOrder=.96;return m},r=mk(2.3,.07,0x3a2418),l=mk(.025,1.35,0xf4ead6);r.position.set(.95,1.62,0);r.rotation.z=.52;l.position.set(1.95,1.5,0);rod.add(r,l)}rod.position.set(45.2,0,-20.2);scene.add(rod);pond.visible=nof.visible=rod.visible=false;let fish=0;
-  let t=0,lx=null;
-  return{pic,get voted(){return vote},vote(){if(vote)return;vote=.001;for(const m of signs)m.visible=true},goose,fly,hawk,dog,signs,get state(){return{gi,off,seen,run,fish}},
-    step(dt,b,cx,cam,on,fin){t+=dt;const vx=lx==null?0:(cx-lx)/dt;lx=cx;const T_=tall();
-      // yard signs pop out of the grass one after the other
-      if(vote&&vote<3){vote+=dt;signs.forEach((m,i)=>{const k=cl((vote-.16*i)/.34,0,1),q=1-Math.pow(1-k,3);m.scale.y=Math.max(.001,q*(1+.18*Math.sin(k*Math.PI)))})}
-      // ---- plane
-      if(on&&!fly.visible&&!fin&&(wait-=dt)<0){const i=next();seen.push(i);cur=strips[i];for(const m of strips)m.visible=m===cur;fly.visible=true;const half=T_?9:15;off=-half-2;ft=0}
-      if(fly.visible){ft+=dt;const half=T_?9:15,far=half+LEN[seen.at(-1)]+3;off+=(T_?2.5:3.0)*dt;fly.position.set(cx+off,(T_?6.35:5.72)+Math.sin(t*.7)*.12,-30);fly.rotation.z=Math.sin(t*.9)*.012;rope.position.set(-1.7,.04,0);cur.position.set(-2.15-cur.w/2,.02,0);const a=cur.geometry.attributes.position,B=cur.base,w=cur.w;for(let i=0;i<a.count;i++){const x=B[i*3],u=(w/2-x)/w;a.setY(i,B[i*3+1]+Math.sin(x*1.5+t*5)*.10*Math.min(1,u*2.2+.05))}a.needsUpdate=true;if(off>far||fin){fly.visible=false;wait=16}}
-      // ---- the goose only moves when nobody is looking
-      const D=9.4-goose.position.z,half=(T_?1.95:3.3)*(D/9.4)*(T_?1:cam.aspect/1.78)+.9;if(Math.abs(goose.position.x-cx)>half){const n=GOOSE.findIndex(([x,z])=>x>cx+half*.98+1.2);const k=fin?GOOSE.length-1:n<0?GOOSE.length-2:Math.min(n,GOOSE.length-2);if(k!==gi&&Math.abs(GOOSE[k][0]-cx)>half*.9){gi=k;goose.position.x=GOOSE[k][0];goose.position.z=GOOSE[k][1];goose.renderOrder=GOOSE[k][1]>-3?9:1.3+GOOSE[k][1]*.01}}
-      goose.scale.x=(b.x<goose.position.x?-1:1);goose.rotation.z=0;goose.scale.y=1+Math.sin(t*2.1)*.006;
-      // ---- the hawk goes round over Doug, and now and then has a closer look at the hair
-      {const near=Math.abs(cx-HX)<14;hawk.visible=near&&!fin;if(near){const u=t*.55,dv=Math.pow(Math.max(0,Math.sin(t*.21)),14),fl=Math.sin(t*(dv>.2?16:5))*(Math.sin(t*.8)>.2||dv>.2?1:.15);hawk.position.set(HX+Math.cos(u)*3.4*(1-dv),mix(4.75+Math.sin(u)*.35+(T_?.9:0),2.95,dv),-9+Math.sin(u)*2);hawk.scale.y=1-.24*Math.abs(fl);hawk.rotation.z=Math.cos(u+1.2)*.28*(1-dv)+Math.sin(t*3)*.04}}
-      // ---- hydrate
-      {peng.rotation.z=Math.sin(t*1.6)*.035}
-      // ---- one runner is still out there from Lachie's marathon
-      if(!run&&on&&!fin&&by('lac').done&&cx>15.5&&cx<30&&X.free()){run=.001;dog.position.set(cx-(T_?6.4:9.5),0,-8.2);dog.visible=true}
-      if(run&&dog.visible){run+=dt;const f=run*8.2,s=Math.sin(f),lp=.62+.38*Math.max(0,Math.sin(f));dog.position.x+=2.35*lp*dt;dog.position.y=Math.abs(Math.cos(f))*.07;dog.rotation.z=-.09+s*.05;l1.rotation.z=s*.62;l2.rotation.z=-s*.62;a1.rotation.z=-s*.5;a2.rotation.z=s*.5;if(dog.position.x>cx+(T_?8:12)||fin)dog.visible=false}
-      // ---- Banjo Guy did go fishing
-      const g=by('ban');if(!fish&&g.gone>9&&!fin){fish=1;pond.visible=nof.visible=rod.visible=true}
-      if(fish){const R=RUN.ban.p.root,q=RUN.ban.p.B,show=!fin&&Math.abs(cx-46)<22;R.visible=show;if(show){R.position.set(44.9,0,-20.4);R.scale.x=R.scale.y;q.legs.sx=1;q.legs.sy=1;q.legs.ty=0;q.top.r=Math.sin(t*.9)*.015;q.top.ty=0;q.head.r=Math.sin(t*.6)*.05;RUN.ban.p.show();RUN.ban.p.order(.93)}rod.rotation.z=Math.max(0,Math.sin(t*.8)-.93)*1.6;pond.visible=nof.visible=rod.visible=!fin}
+  for(const[n,x,w]of BANNERS){const m=pic(n,w,{x,z:-2.965,o:2.1,c:0xe9e1d8});m.position.y=1.36-m.h}
+  // Val. He doesn't move
+  pic('val',.80,{x:12.95,y:-.02,z:-2.3,o:2.45,c:0xf0e8e6});
+  // the mailbox by Banjo Guy's tree
+  pic('mailbox',.66,{x:43.56,z:-2.35,o:2.42});
+  let vote=0,t=0,cx=0,vx=0,lx=null,cur=null,qi=0;const hw=z=>(tall()?1.95:3.3)*((9.4-z)/9.4)*(tall()?1:X.aspect()/1.78)+.9,off=(...l)=>{for(const m of l)m.visible=false};
+
+  // ---- the plane
+  const fly=new T.Group,pl=pic('plane',2.2,{o:-10,foot:0}),rope=new T.Mesh(new T.PlaneGeometry(1.0,.045),new T.MeshBasicMaterial({color:0x221619}));rope.renderOrder=-10.1;const strips={};for(const i of[3,7]){const p=SHEET.eggs[2]['strip'+i],m=pic('strip'+i,.92*p[2]/p[3],{o:-10,foot:0,seg:28});m.base=Float32Array.from(m.geometry.attributes.position.array);m.visible=false;fly.add(m);strips[i]=m}
+  scene.remove(pl);fly.add(pl,rope);scene.add(fly);fly.visible=false;const seen=[];
+  const plane=i=>()=>{const m=strips[i],T_=tall(),half=T_?9:15,far=half+m.w+3;let x=-half-2;seen.push(i);for(const k in strips)strips[k].visible=strips[k]===m;return{step(dt){x+=(T_?2.5:3.0)*dt;fly.visible=true;fly.position.set(cx+x,(T_?6.35:5.72)+sin(t*.7)*.12,-30);fly.rotation.z=sin(t*.9)*.012;rope.position.set(-1.5,.04,0);m.position.set(-1.9-m.w/2,.02,0);const a=m.geometry.attributes.position,B=m.base,w=m.w;for(let i=0;i<a.count;i++){const x=B[i*3],u=(w/2-x)/w;a.setY(i,B[i*3+1]+sin(x*1.5+t*5)*.09*Math.min(1,u*2.2+.05))}a.needsUpdate=true;return x<far},end(){fly.visible=false}}};
+  // ---- they came for Anthony, and settle for a pigeon
+  const uz=-34,uf=pic('ufo',2.2,{z:uz,o:.96,foot:0}),be=pic('beam',1.25,{z:uz,o:.94,ay:1}),pg=pic('pigeon',.95,{z:uz,o:.95,ay:.3});off(uf,be,pg);
+  const ufo=()=>{const x=cx+hw(uz)*.42,top=7.3;let q=0;pg.visible=true;return{step(dt){q+=dt;const c=ss(0,2.4,q),g=max(0,q-10.6),k=cl((q-4.0)/5.6,0,1),X_=x+sin(t*1.1)*.10;uf.visible=true;uf.position.set(X_+(1-c)*13+g*g*4,top+(1-c)*2.6+g*g*1.5+sin(t*2)*.05,uz);uf.rotation.z=sin(t*1.1+1)*.03-(1-c)*.10-g*.1;be.visible=q>2.8&&q<10.2;be.position.set(X_,top-.35,uz);be.scale.y=(top-.35)/be.h*ss(2.8,3.8,q);be.material.opacity=.75+.12*sin(t*9);const y=mix(.32,top-.5,k*k*(3-2*k));pg.visible=k<.985;pg.position.set(k>0?X_:x+(q%2.2<.3?.12:0),y,uz);pg.rotation.z=k>0?sin(t*1.5)*.32:0;return q<14},end(){off(uf,be,pg)}}};
+  // ---- a giraffe. Nobody brings it up
+  const gi=pic('giraffe',2.9,{z:-60,o:-19,c:0xe6e2d8});off(gi);
+  const giraffe=()=>{const x=cx+hw(-60)*.40;let q=0;return{step(dt){q+=dt;const u=ss(0,3.4,q)*(1-ss(10,13.4,q)),b=q>4&&q<9.4;gi.visible=true;gi.position.set(x,mix(-3.0,4.9,u),-60);gi.scale.x=q>7?1:-1;gi.rotation.z=b?sin(t*4.4)*.006:0;return q<13.5},end(){off(gi)}}};
+  // ---- drawings that come in pieces. bit: a picture hung on a joint, W and H its drawn size, (jx,jy) where the joint is on it
+  const G=(...c)=>{const g=new T.Group;for(const o of c)g.add(o);return g},bit=(n,W,H,jx,jy,k,o)=>pic(n,W*k,{o,ax:jx/W,ay:1-jy/H}),at=(o,x,y,r=0)=>{o.position.set(x,y,0);o.rotation.z=r;return o};
+  const UP=1.06,far=-27;// the lawn over there is a little higher
+  // ---- five dogs and one hand. The dogs leave, he goes after them, and the ground wins
+  const K=.0042,man=G(),torso=G(),hat=bit('what',130,80,50,62,K,1.055),armF=bit('warm',70,190,34,24,K,1.06),armB=bit('warm',70,190,34,24,K,1.03),legs=[1.045,1.035].map(o=>{const s=bit('wshin',110,150,40,18,K,o),k=G(s),t=bit('wthigh',80,140,40,18,K,o+.001),h=G(t,k);k.position.y=-104*K;h.k=k;man.add(h);return h});
+  torso.add(armB,bit('wbody',200,330,88,300,K,1.05),armF);armF.position.set(4*K,160*K,0);armB.position.set(4*K,160*K,0);man.add(torso);const crewD=G(man,hat);hat.k=0;
+  const TINT=[0xffffff,0xffffff,0xb98f72,0xf2c99a,0x7d7680],D5=TINT.map((c,i)=>{const big=!(i%2),k=K*(big?.92:.88),o=1.07+i*.004,[bn,W,H,ln,LW,LH]=big?['dgbig',270,150,'dgleg',40,90]:['dgsml',210,140,'dslg',40,80],d=G(),b=G(),leg=(big?[[70,1],[92,-1],[172,1],[192,-1]]:[[56,1],[74,-1],[130,1],[146,-1]]).map(([x,s],j)=>{const l=bit(ln,LW,LH,19,12,k,o+(s>0?.0012:-.0012));l.position.set((x-W/2)*k,0,0);l.fr=j>1;l.sd=s;b.add(l);return l});b.add(at(bit(bn,W,H,W/2,big?124:112,k,o),0,0));d.add(b);d.b=b;d.leg=leg;d.hip=(LH-18)*k;d.neck=[(big?198:146)*k-W/2*k,(big?52:44)*k];d.mouth=[(big?240:188)*k-W/2*k,(big?70:58)*k];b.traverse(m=>m.material?.color.multiply(new T.Color(c)));crewD.add(d);const r=new T.Mesh(new T.PlaneGeometry(1,.022),new T.MeshBasicMaterial({color:0x2a2024}));r.renderOrder=1.068;crewD.add(r);d.rope=r;return d});
+  scene.add(crewD);crewD.position.z=far;crewD.visible=false;
+  const line=(m,x,y,X,Y)=>{m.position.set((x+X)/2,(y+Y)/2,0);m.scale.x=Math.hypot(X-x,Y-y);m.rotation.z=Math.atan2(Y-y,X-x)},E=(a,b,q)=>ss(a,b,q);
+  const dogs=()=>{const S0=2.9;let x=cx-hw(far)-2.6,q=0,ph='walk',e=0,f=0,vm=S0,sx=0,hx=0,hy=0,hv=0,hr=0,hvx=0,back=0,HG=0;const ds=D5.map((d,i)=>({x:x+1.15+i*.44,v:S0,f:i*1.9,z:1,go:0}));const go=p=>{ph=p;e=0};crewD.visible=true;
+    return{step(dt){q+=dt;e+=dt;const pull=Math.max(0,vx)*.75;let lean=0,hip=246*K,ta=0,arm=1.2,arm2=1.1,run=0;
+      if(ph==='walk'){vm=S0+pull;x+=vm*dt;f+=dt*7.4;run=.55;lean=.16;if(x>cx-hw(far)*.42)go('snap')}
+      else if(ph==='snap'){x+=vm*Math.max(0,1-e/.35)*dt;lean=mix(-.30,.10,E(.15,.6,e));arm=mix(1.5,2.5,E(.2,.6,e));arm2=mix(1.4,2.7,E(.25,.7,e));if(e>.95)go('chase')}
+      else if(ph==='chase'){vm=mix(1,4.4,E(0,.7,e));x+=vm*dt;f+=dt*13;run=1;lean=-.26;arm=1.5+sin(f)*.35;arm2=1.35-sin(f)*.35;if(e>1.75){go('trip');HG=1;hx=x+.25;hy=UP+hip+.85;hv=2.4;hvx=5.4}}
+      else if(ph==='trip'){const u=cl(e/.42,0,1);x+=4.4*Math.max(0,1-e/1.15)*dt;ta=-u*u*1.50;hip=mix(246*K,.17,u*u)+sin(u*PI)*.16;arm=mix(1.5,2.9,u);arm2=mix(1.4,2.7,u);if(e>1.5){go('down')}}
+      else if(ph==='down'){ta=-1.50;hip=.17;arm=2.9-(back===2?E(.5,.8,ds[3].w)*.8+sin(q*16)*.06:0);arm2=2.7;if(back===3&&e>1.2||e>7)go('up')}
+      else{const u=E(0,.9,e);ta=-1.50*(1-u);hip=mix(.17,246*K,u);vm=mix(0,4.2,E(.8,1.5,e));x+=vm*dt;f+=dt*(4+vm*2.2);run=E(.8,1.2,e);lean=-.22*run;arm=mix(2.9,1.5+sin(f)*.35,u);arm2=mix(2.7,1.35-sin(f)*.35,u)}
+      const flat=ph==='trip'?E(.1,.42,e):ph==='down'?1:ph==='up'?1-E(0,.8,e):0;
+      man.position.set(x,UP+hip+(run?abs(sin(f))*.05*run:0),0);man.rotation.z=ta;torso.rotation.z=lean;armF.rotation.z=arm;armB.rotation.z=arm2;
+      legs.forEach((h,i)=>{const p=f+i*PI,kick=ph==='trip'?sin(cl((e-.25)/.7,0,1)*PI):0;h.rotation.z=run*(.78*sin(p)+.16)+kick*-.25+flat*(i?.05:-.05);h.k.rotation.z=-run*(.18+1.2*max(0,sin(p+1.9)))-kick*(i?1.5:1.2)-flat*.12+(ph==='snap'?-.05:0)});
+      // the hat: on his head, in the air, on the grass, in a dog's mouth
+      if(!HG){const a=man.rotation.z+torso.rotation.z,c=cos(a),s=sin(a),X=-18*K,Y=258*K;hat.position.set(x+X*c-Y*s,man.position.y+X*s+Y*c,0);hat.rotation.z=a}else if(HG===1){hv-=9*dt;hvx*=1-dt*1.1;hx+=hvx*dt;hy+=hv*dt;hr-=dt*9;if(hy<UP+.05){hy=UP+.05;HG=2;hr=.12}hat.position.set(hx,hy,0);hat.rotation.z=hr}
+      const free=ph!=='walk',hh=[x+cos(1.2-PI/2)*150*K,man.position.y+158*K+sin(1.2-PI/2)*150*K];
+      ds.forEach((s,i)=>{const d=D5[i];let v=free?6.6+i*.45:S0+pull,dir=1;if(free)s.go=Math.min(1,s.go+dt*(2.6-i*.25));
+        if(i===3&&HG>=2&&ph!=='walk'){// the little one comes back for the hat
+          if(!back&&ph==='down'&&e>.5){back=1;s.x=Math.max(s.x,cx+hw(far)+.8)}
+          if(back===1){const to=hx+.42;dir=-1;v=Math.min(7.5,(s.x-to)*4+.5);if(s.x-to<.06){back=2;s.w=0}}
+          else if(back===2){v=0;dir=-1;s.w+=dt;if(s.w>1.0&&HG===2)HG=3;if(s.w>1.5)back=3}else if(back===3)v=6.8}
+        s.x+=dir*v*(free&&!back?s.go:1)*dt+(free&&!back?(S0)*(1-s.go)*dt:0);const sp=v,g=free?1:0;s.f+=dt*(sp<.3?0:free?15:10.5);const A=sp<.3?0:free?.95:.5,dn=back===2&&i===3?sin(cl(s.w/1.5,0,1)*PI):0;
+        d.visible=true;d.scale.x=dir;d.position.set(s.x,UP+d.hip+(A?abs(sin(s.f*(g?.5:1)))*(g?.15:.03):0),0);d.b.rotation.z=(g&&A?sin(s.f)*.13:0)-dn*.30;d.leg.forEach(l=>{l.rotation.z=A*sin(s.f+(g?(l.fr?0:2.5)+l.sd*.25:(l.fr===l.sd>0?0:PI)))+dn*.30});
+        if(i===3&&HG===3){hat.position.set(s.x+dir*d.mouth[0],d.position.y+d.mouth[1]-.02,0);hat.scale.x=dir;hat.rotation.z=-.3*dir}
+        const nx=s.x+dir*d.neck[0],ny=d.position.y+d.neck[1];d.rope.visible=!back||i!==3;if(!free)line(d.rope,hh[0],hh[1],nx,ny);else line(d.rope,nx-1.0*Math.min(1,.4+s.go),UP+.06+abs(sin(s.f*.6))*.10,nx,ny)});
+      return x<cx+hw(far)+1.6&&x>cx-hw(far)*2.2&&q<60},end(){crewD.visible=false;hat.scale.x=1}}};
+  // ---- Lachie ran a marathon. So did this one
+  const Q_=.0042,roo=G(),rb=G(),ra=bit('karm',120,90,24,28,Q_,1.09),ra2=bit('karm',120,90,24,28,Q_,1.071),rt=bit('ktail',330,120,312,54,Q_,1.07),rl=[1.085,1.072].map(o=>{const s=bit('kshin',180,180,126,24,Q_,o),k=G(s),h=G(bit('kthigh',180,150,54,56,Q_,o+.001),k);k.position.set(92*Q_,-54*Q_,0);h.k=k;return h});
+  rb.add(rt,ra2,bit('kbody',330,400,104,306,Q_,1.08),ra);rt.position.set(-34*Q_,-4*Q_,0);ra.position.set(92*Q_,112*Q_,0);ra2.position.set(104*Q_,116*Q_,0);roo.add(rb,...rl);rl[1].position.set(12*Q_,4*Q_,0);scene.add(roo);roo.position.z=far;roo.visible=false;
+  //            time, hip height, body, thigh, shin
+  const HOP=[[0,.86,-.10,-.10,-.05],[.13,.62,-.22,.34,-.42],[.30,1.02,-.34,-1.05,.10],[.46,1.0,-.42,-1.25,-.55],[.70,.96,-.26,-.35,-.55],[.88,.94,-.12,.02,-.10],[1,.86,-.10,-.10,-.05]],hop=u=>{let i=0;while(u>HOP[i+1][0])i++;const a=HOP[i],b=HOP[i+1],k=E(0,1,(u-a[0])/(b[0]-a[0]));return a.map((v,j)=>mix(v,b[j],k))};
+  const kanga=()=>{let x=cx-hw(far)-2,q=0,u=0,w=0,st=0;const stop=cx+hw(far)*.16;roo.visible=true;return{step(dt){q+=dt;let P,air=0;
+      if(!st||st===2){u+=dt*1.55;if(u>=1){u-=1;if(!st&&x>stop){st=1;w=0;u=0}}P=hop(u);const a=cl((u-.28)/.68,0,1);air=sin(a*PI)*.58;x+=(u>.24&&u<.97?6.3:.6)*dt+Math.max(0,vx)*.5*dt}
+      if(st===1){w+=dt;const k=E(0,.35,w)*(1-E(3.0,3.4,w));P=[0,mix(.86,.98,k),mix(-.10,.10,k)+sin(w*7)*.012,-.10+k*-.20,-.05+k*.20];ra.rotation.z=mix(-.2,.75,E(.5,.9,w)*(1-E(2.5,2.9,w)));if(w>3.5){st=2;u=.02}}else ra.rotation.z=-.25+sin(u*6.28)*.35;ra2.rotation.z=-.1+sin(u*6.28+.4)*.3;
+      roo.position.set(x,UP+P[1]*1.0*(246*Q_/1.18)+.02+air,far);rb.rotation.z=P[2];rt.rotation.z=.05-P[2]*.9+(air?-.28+.5*sin(u*6.28+2.2):0)+(st===1?sin(w*2.4)*.05:0);rl.forEach((h,i)=>{h.rotation.z=P[3]+(i?.06:0);h.k.rotation.z=P[4]-P[3]*0});return x<cx+hw(far)+2.4&&q<60},end(){roo.visible=false}}};
+  // ---- a fin. It's a lawn
+  const fz=far,fin_=pic('fin',1.55,{z:fz,o:1.071}),wk=pic('wake',2.9,{z:fz,o:1.072,ax:.24,c:0xf4f7dc});off(fin_,wk);
+  const shark=()=>{let x=cx-hw(fz)-1,q=0;return{step(dt){q+=dt;const X0=hw(fz),a=q<9?1-E(5.2,6.0,q):E(9.6,10.2,q),v=q<6?X0*.22+.2:q<9.6?.5:X0*.42;x+=(v+Math.max(0,vx)*.6)*dt;const s=sin(q*2.3);fin_.visible=wk.visible=a>.02;fin_.position.set(x,UP-.05,fz);fin_.scale.set(1,Math.max(.02,a)*(1+s*.03),1);fin_.rotation.z=-.05+s*.04;wk.position.set(x+.62,UP-.08,fz);wk.scale.set(-1-.08*sin(q*5),Math.max(.05,a)*(1+.12*sin(q*9)),1);return x<cx+X0+2.2&&q<40},end(){off(fin_,wk)}}};
+  const F=folk({pic,scene},far,UP),{short,bald}=F;
+  // all of them behind the scoreboard and the backstops
+  for(const o of[crewD,roo,fin_,wk,uf,be,pg,...F.all])o.traverse(m=>{if(m.isMesh)m.renderOrder-=10.6});
+  // ---- from where, and what
+  // each has its place on the walk; if you're long past it, it doesn't come. Doug's plane always comes. Two in one place take turns: the one you have seen least
+  const ACT={ufo,oranges:plane(7),kanga,giraffe,doug:plane(3),dogs,shark,short:()=>short(()=>cx,hw(far)),bald:()=>bald(()=>cx,hw(far))},NAMES=Object.keys(ACT);
+  // how long until the joke has landed
+  const LONG={ufo:10.4,oranges:9.5,kanga:7.5,giraffe:8,doug:9.5,dogs:13,shark:9,short:8.4,bald:12.4};
+  const Q=[[1,'ufo'],[11.6,'oranges'],[18.3,'kanga'],[30.6,'bald','giraffe'],[43.4,'doug'],[51.4,'dogs'],[60.6,'short','shark']],DOUG=4;let rest=4,went=0,now='';const done=Q.map(()=>0),due=()=>{if(!done[DOUG]&&cx>Q[DOUG][0])return DOUG;for(let i=Q.length;i--;)if(!done[i]&&cx>Q[i][0]&&cx<Q[i][0]+8)return i;return-1};
+  let mem={};try{mem=JSON.parse(localStorage.getItem('basj-park'))||{}}catch{}const pick=l=>{const n=l.reduce((a,b)=>(mem[b]||0)<(mem[a]||0)?b:a);mem[n]=(mem[n]||0)+1;try{localStorage.setItem('basj-park',JSON.stringify(mem))}catch{}return n};
+  let x0=0,old=null;const start=n=>{now=n;went=0;cur=ACT[n]();x0=cx};
+  // ---- the goose only moves when nobody is looking
+  const goose=pic('goose',.74,{x:GOOSE[0][0],z:GOOSE[0][1],o:1.15});let gk=0;
+  return{pic,get voted(){return vote},vote(){vote=1},goose,fly,things:[crewD,roo,fin_,uf,pg,gi,fly,...F.all],get room(){return now==='short'?9.4:5.2},get left(){return cur&&(abs(cx-x0)<8||/oran|kan|dou|dog|sha/.test(now))?LONG[now]-went:0},get state(){return{done,gk,seen,qi,on:!!cur,rest,now,went}},run(i){for(const c of[cur,old])c?.end();cur=old=null;start(NAMES[i]??i)},
+    step(dt,b,cx_,cam,on,fin,hold,auto){t+=dt;cx=cx_;vx=lx==null?0:(cx-lx)/dt;lx=cx;const T_=tall();
+      if(fin){for(const c of[cur,old])c?.end();cur=old=null}
+      else if(!hold){// during a close-up talk the park waits
+        // the last one is still on its way out
+        if(old&&!old.step(dt*1.7)){old.end();old=null}
+        const i=on?due():-1;if(on)rest-=dt;if(i>=0&&(auto||i===DOUG))rest=Math.min(rest,.4);
+        if(cur){went+=dt;if(!cur.step(dt*(i===DOUG||abs(cx-x0)>9&&went>LONG[now]?3:1))){cur.end();cur=null;rest=QUIET}}
+        if(i>=0&&(cur?(auto||i===DOUG)&&went>LONG[now]+.3&&!old:rest<0)){if(cur)old=cur;done[i]=1;qi=i+1;start(pick(Q[i].slice(1)))}}
+      const D=9.4-goose.position.z,half=(T_?1.95:3.3)*(D/9.4)*(T_?1:cam.aspect/1.78)+.9;if(abs(goose.position.x-cx)>half){const n=GOOSE.findIndex(([x])=>x>cx+half*.98+1.2);const k=fin?GOOSE.length-1:n<0?GOOSE.length-2:Math.min(n,GOOSE.length-2);if(k!==gk&&abs(GOOSE[k][0]-cx)>half*.9){gk=k;goose.position.x=GOOSE[k][0];goose.position.z=GOOSE[k][1];goose.renderOrder=GOOSE[k][1]>-3?9:1.3+GOOSE[k][1]*.01}}
+      goose.scale.x=b.x<goose.position.x?-1:1;goose.scale.y=1+sin(t*2.1)*.006;
       }}}

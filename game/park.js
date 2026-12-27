@@ -2,7 +2,10 @@ import * as T from './v/three.module.js';
 import {toon,wind} from './character.js';import {M,merge,tube,cyl,ink,bench,canvasTex,rnd} from './world.js';
 // Shared scenery for the side view and the toy field: painted sky, trees, fence, ground.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+(b-a)*rnd();
-export const load=(u,srgb=true,rep)=>new Promise((r,j)=>new T.TextureLoader().load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;r(t)},0,()=>j(Error(u))));
+// a phone loses a file now and then: ask again before giving up
+const again=(f,n=2)=>f().catch(e=>{if(!n)throw e;return new Promise(r=>setTimeout(r,500*(3-n))).then(()=>again(f,n-1))});
+export const json=u=>again(()=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()}));
+export const load=(u,srgb=true,rep)=>again(()=>new Promise((r,j)=>new T.TextureLoader().load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;r(t)},0,()=>j(Error(u)))));
 export function lights(scene,span=10){const sun=new T.DirectionalLight(0xffe9cc,2.75),hemi=new T.HemisphereLight(0xe2e6ff,0xd8b498,1.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:1,far:60});sun.shadow.normalBias=.02;sun.shadow.bias=-.0005;scene.add(sun,sun.target,hemi);return{sun,hemi}}
 export function backdrop(scene,sky,tl,o){const plane=(t,w,h,rx,y,z,c,ro,tr)=>{t=t.clone();t.wrapS=T.RepeatWrapping;t.repeat.set(rx,1);t.needsUpdate=true;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,color:c,transparent:tr,alphaTest:tr?.02:0,depthWrite:false,fog:false}));m.position.set(o.x,y+h/2,z);m.renderOrder=ro;m.material.transparent=!!tr;scene.add(m);return m};
   const w=o.w;return[plane(sky,w*1.7,72,w*1.7/150,-9,-78,0xffffff,-10,0),plane(tl,w*1.3,17,w*1.3/95,-.6,-46,0xe4ebdf,-6,1),plane(tl,w,10.5,w/62,-.4,-27,0xffffff,-5,1)]}
@@ -24,8 +27,10 @@ export function fence(scene,x0,x1,z,h=2.05,step=2.5){const L=[];for(let x=x0;x<=
   const t=canvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.lineCap='round';for(const[c,l,o]of[['#1c1a1b',10,0],['#5b5450',3,-2]]){x.strokeStyle=c;x.lineWidth=l;for(const a of[-1,0,1]){x.beginPath();x.moveTo(a*w+o,o);x.lineTo(a*w+w+o,h+o);x.stroke();x.beginPath();x.moveTo(a*w+w+o,o);x.lineTo(a*w+o,h+o);x.stroke()}}},1);t.repeat.set((x1-x0)/.13,h/.13);const g=new T.Mesh(new T.PlaneGeometry(x1-x0,h-.1),new T.MeshBasicMaterial({map:t,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));g.position.set((x0+x1)/2,h/2+.03,z);g.renderOrder=2;scene.add(g)}
 // ---- flat drawings as jointed cut-outs standing in the scene
 import {Puppet} from './puppet.js';
-const js=u=>fetch(u).then(r=>r.json());
-export async function cutout(name,tex){const[meta,t]=await Promise.all([js(`p/${name}.json`),load(`p/${tex||name}.webp`)]);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
+// ahead: fetch a drawing now, the next cutout() with the same name gets it
+const hot=new Map,key=(n,t)=>n+'|'+(t||''),parts=(n,t)=>Promise.all([json(`p/${n}.json`),load(`p/${t||n}.webp`)]);
+export const ahead=(n,t)=>{const p=parts(n,t);p.catch(()=>{});hot.set(key(n,t),p)};
+export async function cutout(name,tex){const k=key(name,tex),h=hot.get(k);hot.delete(k);const[meta,t]=await(h||parts(name,tex));t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
   const mk=(order=0)=>{const root=new T.Group,inner=new T.Group;root.add(inner);const s=1/meta.h;let n=0;const st={tex:()=>t,mesh(v,uv,idx){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(v.length/2*3),3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,depthWrite:false,alphaTest:.02}));m.frustumCulled=false;m.renderOrder=order+(++n)*.01;m.castShadow=true;m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:t,alphaTest:.5,side:T.DoubleSide});inner.add(m);return m}};
     const p=new Puppet(st,meta,null),I=[1,0,0,1,0,0];p.root=root;p.inner=inner;p.order=o=>p.parts.forEach((q,i)=>q.mesh.renderOrder=o+i*.01);
     p.show=()=>{p.solve(I);p.skin();for(const q of p.parts){q.mesh.visible=q.vis;if(!q.vis)continue;const a=q.mesh.geometry.attributes.position,d=a.array;for(let i=0,j=0;i<q.o.length;i+=2,j+=3){d[j]=(q.o[i]-meta.cx)*s;d[j+1]=(meta.foot-q.o[i+1])*s}a.needsUpdate=true}};

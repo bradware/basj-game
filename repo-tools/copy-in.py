@@ -25,8 +25,13 @@ SITE_TOOLS = ['build.sh', 'upload.py']
 TESTS = '''back back2 crew ctx early fight fightt film full jam jump keys kicks notch odd person prog replay
            runin safari skip snd songs still talk taps thumb touch trip ttl twirl yell'''.split()
 # nothing with one of these in it may go in
-PRIVATE = re.compile(rb'''/Users/|cmsg_|chan_[0-9A-Za-z]{8}|claude\.ai/|[\w.+-]+@[\w-]+\.(com|net|org|me|io)\b
+PRIVATE = re.compile(rb'''/Users/|cmsg_|chan_[0-9A-Za-z]{8}|claude\.ai/|(?<=\w)@[\w-]+\.(com|net|org|me|io)\b
     |\bsk[_-][A-Za-z0-9_-]{20}|\bgh[pousr]_[A-Za-z0-9]{20}|github_pat_|\beyJ[\w-]{15,}\.|PRIVATE\ KEY''', re.X)
+# working notes in the code that quote someone: taken out here. A new one stops the copy until it is added
+NOTES = [(rb' Rule from the user: "[^"\n]*"\.', b''),
+         (rb' The dollars are the user\'s call: "[^"\n]*"\.', b''),
+         (rb"the user's own joke: ", b'')]
+QUOTE = re.compile(rb'\bthe user\b')
 TEXT = ('.js', '.mjs', '.json', '.html', '.css', '.svg', '.py', '.sh', '.md', '')
 
 
@@ -98,7 +103,8 @@ names = sorted(os.path.relpath(os.path.join(at, n), jam) for at, _, ns in os.wal
 names = [n for n in names if n not in SONGS and n != 'index.html']
 with ThreadPoolExecutor(12) as pool:
     served = dict(zip(names, pool.map(lambda n: online(live + n), names)))
-served['index.html'] = page.replace(base[0], b'')
+# build.sh adds that line and the folder's full address, neither is in the project's own page
+served['index.html'] = page.replace(base[0], b'').replace(b'href="/' + base[1], b'href="')
 for name, there in served.items():
     here = read('jam-src/jam', name)
     if there is None:
@@ -127,10 +133,20 @@ for name in SITE_TOOLS:
 for name in TESTS:
     files[f'tests/{name}.mjs'] = read('jam-src/tools2', name + '.mjs')
 
-bad = [f'{p}: {m[0].decode()}' for p, b in files.items()
-       if os.path.splitext(p)[1] in TEXT and (m := PRIVATE.search(b))]
+bad = []
+for path in files:
+    if os.path.splitext(path)[1] not in TEXT:
+        continue
+    ours = not path.startswith('game/v/')       # v/ is three.js
+    if ours:
+        for old, new in NOTES:
+            files[path] = re.sub(old, new, files[path])
+    found = PRIVATE.search(files[path]) or ours and QUOTE.search(files[path])
+    if found:
+        around = files[path][max(0, found.start() - 80):found.end() + 80]
+        bad.append(f'{path}: {" ".join(around.decode(errors="replace").split())}')
 if bad:
-    sys.exit('Private details found, so nothing was copied:\n  ' + '\n  '.join(bad))
+    sys.exit('Private details or quotes found, so nothing was copied:\n  ' + '\n  '.join(bad))
 
 changed = gone = 0
 for path, content in files.items():

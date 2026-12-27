@@ -34,7 +34,7 @@ export function makeKicks(X){
   const end=()=>{const R=root();R.rotation.z=0;R.position.y=0;for(const k in P)if(!k.startsWith('w_'))P[k].visible=false;const n=q.c.n;q=null;if(seen.size===CREW.length&&said<2){said=2;X.egg('You have now kicked everyone you love.')}else if(!said&&!X.busy()){said=1;X.talk({L:[['v',KICKED.ryan,{t:2.4}]],i:0,t:0,free:1})}if(b.kick)b.kick=0;return n};
   return{get on(){return!!q},get c(){return q?.c},get n(){return seen.size},DO,
     // the foot has landed
-    hit(c){const s=Math.sign(c.x-b.x)||b.face;q={c,t:0,s,x0:b.x,l:line(c.n),did:{}};b.vx=0;c.nod.v+=6;seen.add(c.n);sfx('kick');puff(4,.8,0,c.x-s*.3);return DO[c.n].len},
+    hit(c){const s=Math.sign(c.x-b.x)||b.face;q={c,t:0,s,x0:b.x,l:line(c.n),did:{}};b.vx=0;c.nod.v+=6;seen.add(c.n);sfx('kick');{const j=c.looks[c.look]?.jig;if(j){j.boing(1.1);sfx('boing')}}puff(4,.8,0,c.x-s*.3);return DO[c.n].len},
     // Rei's knee keeps Brad's time, not the ball's; the snake gets somewhere to go
     get ju(){return q?.ju},snake(pts,h,look){if(!q?.sn)return pts;const k=q.sn,X0=q.bx-q.c.x+q.s*.10,Y0=1.30,n=pts.length-1;return pts.map((p,i)=>{const u=ss(.45,1,i/n)*k;return[mix(p[0],X0,u),mix(p[1],Y0,u)+Math.sin(cl((i/n-.45)/.55,0,1)*Math.PI)*.20*k]})},get fat(){return 1+1.1*(q?.sn||0)},
     // moves Brad and the other one. What comes back is where to draw Brad

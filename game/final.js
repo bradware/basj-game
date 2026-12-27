@@ -24,19 +24,19 @@ export function makeFinal(X){
     ring(v){const k=2.35;if(!/fight|ko/.test(ph)){v.x=cl(v.x,AX-4.2,AX+4.2);return}const e=v.x-AX;if(Math.abs(e)>k){v.x=AX+Math.sign(e)*k;if(v.vk*e>0)v.vk*=-.35;if(v.vx*e>0)v.vx*=-.35;const c=crew.filter(c=>c.to!=null&&!c.gone).sort((p,q)=>Math.abs(p.x-v.x)-Math.abs(q.x-v.x))[0];if(c&&t-(F.sh||-9)>.8){F.sh=t;c.q.hop=1;c.nod.v+=6}}},
     // Ryan's own legs: how fast he wants to go right now
     drive(dt){if(ph!=='fight'&&ph!=='ko')return ph==='talk'||ph==='win'?cl((AX+.75-v.x)*2.6,-2,2)*(ph==='talk'?1:0):0;if(v.fall||ph==='ko')return 0;mt+=dt;const d=b.x-v.x,D=Math.abs(d),s=Math.sign(d)||1,fast=1+(HP-hp)*.16;
-      if(mode==='stalk'){const to=2.15,w=(D-to)*1.9*s;if(mt>R(1.0,1.5)/fast&&D<3.2&&!b.fall&&!b.safe){mode='wind';mt=0;F.say('v',pick(BOSS.swing),1.0)}return cl(w,-2.5*fast,2.5*fast)+Math.sin(t*5)*.35}
+      if(mode==='stalk'){const to=2.15,w=(D-to)*1.9*s;if(mt>R(1.0,1.5)/fast&&D<3.2&&!b.fall&&!b.safe){mode='wind';mt=0;if(!X.voiced())F.say('v',pick(BOSS.swing),1.0)}return cl(w,-2.5*fast,2.5*fast)+Math.sin(t*5)*.35}
       if(mode==='wind'){if(mt>.52/Math.sqrt(fast)){mode='lunge';mt=0;F.dir=s;sfx('whip')}return-s*.7}
-      if(mode==='lunge'){if(D<.52&&b.y<.62&&!b.fall&&!b.safe&&!b.kick){X.knock(F.dir);F.say('v',pick(BOSS.hit),2);mode='rest';mt=0}else if(mt>.62||v.x>AX+2.3&&F.dir>0||v.x<AX-2.3&&F.dir<0){mode='rest';mt=0;puff(5)}return F.dir*5.4*fast}
+      if(mode==='lunge'){if(D<.52&&b.y<.62&&!b.fall&&!b.safe&&!b.kick){X.knock(F.dir);F.next=[.01,pick(BOSS.hit),2];mode='rest';mt=0}else if(mt>.62||v.x>AX+2.3&&F.dir>0||v.x<AX-2.3&&F.dir<0){mode='rest';mt=0;puff(5)}return F.dir*5.4*fast}
       if(mt>(b.fall?2.4:1.15)){mode='stalk';mt=0}return 0},
-    kicked(){if(ph!=='fight')return;hp--;ui.boss(hp,HP);for(const c of crew)if(!c.gone&&c.q)c.q.hop=1;if(hp<=0){ph='ko';t=0;F.rate=.28;F.pow=2.6;v.vk*=1.5;sfx('ko');puff(16,1.5,0,v.x);X.shake(1.4)}else{mode='rest';mt=0}},
+    kicked(){if(ph!=='fight')return;hp--;ui.boss(hp,HP);for(const c of crew)if(!c.gone&&c.q)c.q.hop=1;if(hp<=0){ph='ko';t=0;F.rate=.28;F.pow=2.6;v.vk*=1.5;sfx('ko');puff(16,1.5,0,v.x);X.shake(1.4)}else{mode='rest';mt=0;F.next=[.25,pick(BOSS.hurt),1.8]}},
     // the boys yell over each other's shoulders the whole fight, whatever Ryan is saying. Everybody gets a turn before anybody gets two
     crowd(dt){if(Y){Y.t-=dt;if(Y.t>0){X.yell(Y.c,Y.s);return}Y=null;X.yell();wait=R(.12,.35)}else if((wait-=dt)<0){if(!turn.length)turn=crew.filter(c=>!c.gone&&BOSS.cheer[c.n]).sort(()=>Math.random()-.5);if(turn.length>1&&turn.at(-1).n===last)turn.reverse();const c=turn.pop();if(!c)return;last=c.n;const s=yell(c.n);{const h=X.shout?.(c.n,s);Y={c,s,t:Math.max(Array.isArray(s)?2.2:1.7,h?h.len+.25:0)}}c.q.hop=1;c.nod.v+=6}},
     hush(){if(Y){Y=null;X.yell();X.shout?.()}},
-    up(v){if(ph==='fight'){F.say('v',pick(BOSS.hurt),1.8);mode='stalk';mt=0}},
+    up(v){if(ph==='fight'){mode='stalk';mt=0}},
     say(w,s,len=1.7,c){X.talk({L:[[w,s,{t:len,c}]],i:0,t:0,free:1})},
     skip(){if(ph==='look'&&t>.4)t=Math.max(t,5.3)},
     // plays the fight by itself in Watch mode
-    pilot(kick){const d=v.x-b.x,D=Math.abs(d);I.x=0;if(ph!=='fight'||b.fall)return;if(mode==='lunge'&&D<1.7&&b.ground&&!b.kick&&n!==2){I.hit.a=1;I.down.a=1}else if(v.fall)I.x=D<2?-Math.sign(d):0;else if(b.ground&&D<2.7&&(mode==='rest'&&mt>.25||mode==='wind'&&swings%2))kick();else if(D>2.6)I.x=Math.sign(d)},
+    pilot(kick){const d=v.x-b.x,D=Math.abs(d);I.x=0;if(ph!=='fight'||b.fall)return;if(mode==='lunge'&&D<1.7&&b.ground&&!b.kick&&n!==2){I.hit.a=1;I.down.a=1}else if(v.fall)I.x=D<2?-Math.sign(d):0;else if(b.ground&&D<2.7&&(mode==='rest'&&mt>.25||mode==='wind'&&mt>.22&&swings%2))kick();else if(D>2.6)I.x=Math.sign(d)},
     step(dt){if(!F.on)return;t+=dt;
       // the boys come running and make a ring
       if(n)for(const c of crew)if(c.to!=null&&!c.gone){const e=c.to-c.x;if(Math.abs(e)>.02){X.stand(c,c.x+Math.sign(e)*Math.min(Math.abs(e),3.1*dt),c.z,Math.abs(Math.sin(t*11+c.z*3))*.07)}else if(e){X.stand(c,c.to,c.z,0)}}
@@ -46,9 +46,9 @@ export function makeFinal(X){
         F.night(f<=0?0:cl((1-q)*.22+ss(1.0,2.9,f),0,1));if(t>3.0&&!n)F.gather();if(t>6.0){ph='talk';t=0;F.cam=0;X.talk({n:'boss',L:X.kicks()?BOSS.open:BOSS.never,i:0,t:0,main:1,st:0,at:AX-.95,fx:1});ui.cine(0)}}
       else if(ph==='talk'){F.fists=X.line()>=1||!X.busy()?1:0;if(!X.busy()){F.fists=1;ph='go';t=0;ui.boss(hp,HP);ui.banner('Final boss','The camera guy');sfx('bell');X.music('fight')}}
       else if(ph==='go'){if(t>1.7){ph='fight';t=0;mode='stalk';mt=-.4;if(!auto)ui.hint(X.touch?'Tap Kick to kick him. Swipe up to jump when he swings.':'K to kick him. Space to jump over him when he swings.',7)}}
-      else if(ph==='fight'){if(Math.abs(b.x-AX)>2.5){b.x=AX+Math.sign(b.x-AX)*2.5;if(b.vx*(b.x-AX)>0)b.vx*=-.3}F.crowd(dt);if(mode==='wind'&&mt<dt*1.5)swings++;if(v.fall>2.5&&mode==='rest'){mode='stalk';mt=-.2}}
+      else if(ph==='fight'){if(Math.abs(b.x-AX)>2.5){b.x=AX+Math.sign(b.x-AX)*2.5;if(b.vx*(b.x-AX)>0)b.vx*=-.3}F.crowd(dt);if(F.next&&(F.next[0]-=dt)<0&&!X.voiced()){F.say('v',F.next[1],F.next[2]);F.next=null}if(mode==='wind'&&mt<dt*1.5)swings++;if(v.fall>2.5&&mode==='rest'){mode='stalk';mt=-.2}}
       else if(ph==='ko'){F.rate=t<.42?.28:1;board.lit(t>.42?(t<.55?.6:t<.62?.1:1):0);if(t>.42&&!F.won){F.won=1;sfx('crowd');X.music('win');ui.boss();ui.banner('K.O.','')}if(t>.9)F.crowd(dt);if(t>2.6){F.hush();ph='win';t=0;X.talk({n:'boss',L:BOSS.win,i:0,t:0,main:1,at:null})}}
-      else if(ph==='win'){if(!X.busy()&&!F.over){F.over=1;X.trip()}}
+      else if(ph==='win'){if(!X.busy()&&!F.over&&X.trip(t))F.over=1}
       if(F.won){hopT-=dt;if(hopT<0){hopT=.42;const L=crew.filter(c=>!c.gone&&c.q);pick(L).q.hop=1;}}},
     // the shot of the sign, or the ring from the front
     camera(cam,pos,tar,fov,asp){const q=F.cam||0;if(q){const w=board.w*(asp<1.05?1.10:Math.max(1.25,1.0*asp)),d=pos.z+17,hc=board.h*.60;cam.fov=mix(fov,2*Math.atan(w/asp/2/d)*57.2958,q);cam.position.set(mix(pos.x,AX,q),mix(pos.y,2.1,q),pos.z);cam.lookAt(mix(tar.x,AX,q),mix(tar.y,mix(2.1,hc,pos.z/d),q),0)}}};

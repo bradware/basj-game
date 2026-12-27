@@ -7,7 +7,7 @@ const PX=170,JW=2760,JH=930,jx=x=>x/PX,jy=y=>(JH-y)/PX,WIN=i=>jx(800+185*i),WY=j
 // who sits where, from the tail to the nose
 const SEATS=['tre','ant','dou','tri','lac','rei','b'];
 export function makeTrip(X){
-  const{G,scene,cam,crew,ui,sfx,AX}=X,S=new T.Scene,C=new T.OrthographicCamera(-1,1,1,-1,-50,50),by=n=>crew.find(c=>c.n===n);let P=null,pend=null,ph='',t=0,W=1,H=1,li=-1,lt=0,on=0,ry=null,hat=null,cx=0,cy=0,vh=9,cut=1,fr=null,sh=0,said=0;
+  const{G,scene,cam,crew,ui,sfx,AX}=X,S=new T.Scene,C=new T.OrthographicCamera(-1,1,1,-1,-50,50),by=n=>crew.find(c=>c.n===n);let P=null,pend=null,ph='',t=0,W=1,H=1,li=-1,lt=0,on=0,ry=null,hat=null,cx=0,cy=0,vh=9,cut=1,fr=null,sh=0,said=0,lost=0;
   const mat=(t,o={})=>new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,...o});
   // a whole picture, w metres wide, standing on its bottom edge
   const pic=(t,w,o,root=S)=>{const h=w*t.image.height/t.image.width,g=new T.PlaneGeometry(w,h);g.translate(0,h/2,0);const m=new T.Mesh(g,mat(t));m.renderOrder=o;m.w=w;m.h=h;root.add(m);return m};
@@ -25,8 +25,8 @@ export function makeTrip(X){
   const take=n=>{const c=by(n);if(!c)return null;const k=n==='tre'?'std':'main';for(const q in c.looks)c.looks[q].root.visible=q===k;const p=c.looks[k],r=p.root;r.parent?.remove(r);r.rotation.set(0,0,0);r.scale.setScalar(c.h);p.inner.position.y=0;flat(r);r.visible=true;return{n,p,r,h:c.h,nod:new Spring(0,11,.4),hop:0,k:Math.random()*9}};
   const brad=v=>{const p=X.kit().v[v],r=new T.Group;p.root.parent?.remove(p.root);p.root.position.set(0,0,0);p.root.visible=true;r.add(p.root);p.root.scale.setScalar(1);if(p.P.legs)p.P.legs.vis=v[0]!=='s';p.P.poster.vis=true;if(p.P.head)p.P.head.vis=true;if(p.P.hb1)p.P.hb1.vis=false;for(const k in p.B)Object.assign(p.B[k],{r:0,tx:0,ty:0,sx:1,sy:1});return{n:'b',p,r,h:1.92,nod:new Spring(0,11,.4),hop:0,k:3}};
   const live=(q,dt)=>{q.k+=dt;q.nod.step(dt);q.hop=Math.max(0,q.hop-dt*2.4);const B=q.p.B,b=Math.sin(q.k*1.8);if(B.chest){B.chest.sy=1+b*.005;B.chest.ty=-b*2;B.chest.r=-Math.sin(q.k*.8)*.012}if(B.head){B.head.r=Math.sin(q.k*.9)*.02+q.nod.x*.05;B.head.ty=-b*1.4-q.nod.x*8}if(B.bag)B.bag.r=Math.sin(q.k*1.3)*.02;if(B.poster)B.poster.r=Math.sin(q.k*1.1)*.012;q.p.show()};
-  const F={get on(){return on},get phase(){return ph},get ready(){return!!P},S,C,get cast(){return L},
-    load(){return pend??=Promise.all([...['jet','trip','sunset','clsea','harbor','dock'].map(async n=>[n,await load(`s/${n}.webp`)]),document.fonts?.load('800 20px Cinz','BOYS').catch(()=>{})]).then(a=>{P=Object.fromEntries(a.filter(Array.isArray).filter(q=>typeof q[0]==='string'));for(const k in P)G.initTexture(P[k])}).catch(e=>console.error('trip',e))},
+  const F={get on(){return on},get phase(){return ph},get ready(){return!!P},get lost(){return lost},S,C,get cast(){return L},
+    load(){return pend??=Promise.all([...['jet','trip','sunset','clsea','harbor','dock'].map(async n=>[n,await load(`s/${n}.webp`)]),document.fonts?.load('800 20px Cinz','BOYS').catch(()=>{})]).then(a=>{P=Object.fromEntries(a.filter(Array.isArray).filter(q=>typeof q[0]==='string'));for(const k in P)G.initTexture(P[k])}).catch(e=>{lost=1;console.error('trip',e)})},
     size(w,h){W=w;H=h},
     // ---- shot one: it comes in low over the outfield and stops behind everybody
     field(){on=1;ph='field';t=0;const j=A.f=jet(scene,1.24);j.position.set(AX-40,0,-9);j.scale.setScalar(.92);j.all.forEach((m,i)=>{m.renderOrder=1.24+i*.002;m.material.depthTest=true;m.material.alphaTest=.02;if(m.material.map)m.material.color.setRGB(.62,.55,.74)});j.all[0].material.color.setRGB(1.05,.95,.80);j.all[1].material.color.setHex(0xe8b46c);ui.cine(1);ui.skip?.(1);ui.lux?.('Boys Trip');sfx('jet');X.music('lux')},

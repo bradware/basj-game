@@ -1,5 +1,5 @@
 // The things only one person does: the snake, the dog, the handstand, the box, the baby, and the two who run off.
-import * as T from './v/three.module.js';import {ss,Spring} from './actor.js';
+import {jelly} from './jelly.js';import * as T from './v/three.module.js';import {ss,Spring} from './actor.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t;
 const still=o=>{o.traverse(m=>{if(m.material){m.material.depthWrite=false}});return o};
 // ---- a python that lies along a line of points. behind: which stretch of it goes behind his neck
@@ -17,24 +17,25 @@ export function snake(order,behind,wide,ink){const root=new T.Group,N=110,rib=(o
       const[x,y]=c[N-1],[x0,y0]=c[N-6],an=Math.atan2(y-y0,x-x0),left=x-x0<0;const s=wide*3.15*(1+(fat-1)*1.3);head.scale.set(left?s:-s,s,1);const r=left?an-Math.PI:an;head.rotation.z=cl(((r+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI,-.8,.8)*.45+Math.sin(t*1.3)*.06;const cs=Math.cos(head.rotation.z),sn=Math.sin(head.rotation.z),d=(left?-1:1)*s*.33;head.position.set(x+cs*d,y+sn*d,0);
       const f=t%2.7,out=f<.5?Math.abs(Math.sin(f*18))*.7+.3:0;tongue.visible=out>0;const e=(left?-1:1)*(s*.49+s*.11*out);tongue.scale.set((left?1:-1)*s*.24*out,s*.08,1);tongue.position.set(x+cs*(d+e)-sn*(-s*.075),y+sn*(d+e)+cs*(-s*.075),0);tongue.rotation.z=head.rotation.z},head}}
 // ---- whole-body shots for talk mode
-export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(p.root);let t=0;return S.addProp(o.n,{root:g,p,tall:o.tall,dx:o.dx,dy:o.dy,w:o.w,k:o.k,on(){t=0;o.on?.(p)},step(dt,talk){t+=dt;const B=p.B;B.chest&&(B.chest.sy=1+Math.sin(t*1.7)*.005);o.step?.(p,t,talk,dt);p.show()},mouth(){const k=g.scale.x;return[g.position.x+o.m[0]*k,g.position.y+o.m[1]*k]}})};
+const jelly_=(p,n)=>{if(!p.jig)jelly(p,n,1)};
+export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(p.root);let t=0;return S.addProp(o.n,{root:g,p,tall:o.tall,top:o.top,dx:o.dx,dy:o.dy,w:o.w,k:o.k,on(){t=0;o.on?.(p)},step(dt,talk){t+=dt;const B=p.B;B.chest&&(B.chest.sy=1+Math.sin(t*1.7)*.005);o.step?.(p,t,talk,dt);p.show()},mouth(){const k=g.scale.x;return[g.position.x+o.m[0]*k,g.position.y+o.m[1]*k]}})};
   rig(mk.alt,{n:'abs',tall:{k:1.12,dy:-.40},k:1.52,dy:-.60,dx:.10,m:[.02,.92],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0)}});
   // in the blue jersey
   rig(mk.doua,{n:'absB',tall:{k:1.16,dy:-.44},k:1.56,dy:-.66,dx:.10,m:[-.04,.88],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0);p.B.chest.ty=-Math.abs(Math.sin(t*3.1))*4}});
-  rig(mk.antA,{n:'antA',k:.98,dy:-.03,dx:.12,m:[-.05,.80],w:1.5,step(p,t){p.B.head.r=Math.sin(t*9)*.02;p.B.chest.r=Math.sin(t*9+1)*.008}});
-  rig(mk.antB,{n:'antB',k:.96,dy:-.01,dx:.10,m:[-.05,.62],w:1.35,step(p,t){p.B.head.r=Math.sin(t*.9)*.015;p.root.rotation.z=Math.sin(t*2.2)*.012}});
+  rig(mk.antA,{n:'antA',tall:{k:.665,dy:.108},k:.98,dy:-.03,dx:.12,m:[-.05,.80],w:1.5,on:p=>jelly_(p,'antA'),step(p,t,_,dt){p.B.head.r=Math.sin(t*9)*.02;p.B.chest.r=Math.sin(t*9+1)*.008;p.jig.step(dt,3)}});
+  rig(mk.antB,{n:'antB',top:.985,tall:{k:.61,dy:.112},k:.96,dy:-.01,dx:.10,m:[-.155,.565],w:1.35,on:p=>jelly_(p,'antB'),step(p,t,_,dt){p.B.head.r=Math.sin(t*.9)*.015;p.root.rotation.z=Math.sin(t*2.2)*.012;p.jig.step(dt,2)}});
   rig(mk.ban,{n:'shoes',tall:{k:1.9,dy:.20},k:3.0,dy:.15,dx:.14,m:[-.13,.17],w:.75,step(p,t){p.B.root.r=0;p.root.position.x=Math.sin(t*1.3)*.002}});
   // the hat somebody put on Rei
   rig(mk.rei,{n:'hat',tall:{k:1.7,dy:-.93},k:2.5,dy:-1.62,dx:.12,m:[-.06,.86],w:.9,on(p){for(const q of p.parts)if(/shoe[LR]s$/.test(q.n))q.vis=false},step(p,t){p.B.head.r=Math.sin(t*.9)*.02+ss(.5,.8,t)*.05-ss(1.6,1.9,t)*.09;p.B.hairL&&(p.B.hairL.r=Math.sin(t*2)*.03)}});
   // the handstand, seen from behind
-  rig(mk.douB,{n:'flip',tall:{k:.60,dy:.18},k:.80,dy:.165,dx:.12,m:[-.02,.02],w:1.3,on(p){p.inner.rotation.z=Math.PI},step(p,t){const B=p.B,q=ss(0,.45,t),w=Math.sin(t*2.6),e=(1-q)*1.0;B.hair.sy=-1.05;B.hair.r=w*.05;p.root.rotation.z=w*.022+e*.9;B.armL.r=2.86+w*.03;B.armR.r=-2.90+w*.03;B.legL.r=.16+Math.sin(t*3.1)*.05;B.legR.r=-.20+Math.sin(t*2.7+1)*.06;B.shL.r=-.10+Math.sin(t*3.7)*.05;B.shR.r=.30+Math.sin(t*3.3)*.07;B.hips.r=-w*.02;p.root.position.y=Math.abs(Math.sin(Math.min(1,t/.45)*Math.PI))*.06}});
+  rig(mk.douB,{n:'flip',top:1.0,tall:{k:.60,dy:.18},k:.80,dy:.165,dx:.12,m:[-.02,.02],w:1.3,on(p){p.inner.rotation.z=Math.PI},step(p,t){const B=p.B,q=ss(0,.45,t),w=Math.sin(t*2.6),e=(1-q)*1.0;B.hair.sy=-1.05;B.hair.r=w*.05;p.root.rotation.z=w*.022+e*.9;B.armL.r=2.86+w*.03;B.armR.r=-2.90+w*.03;B.legL.r=.16+Math.sin(t*3.1)*.05;B.legR.r=-.20+Math.sin(t*2.7+1)*.06;B.shL.r=-.10+Math.sin(t*3.7)*.05;B.shR.r=.30+Math.sin(t*3.3)*.07;B.hips.r=-w*.02;p.root.position.y=Math.abs(Math.sin(Math.min(1,t/.45)*Math.PI))*.06}});
   const flat=(t,o)=>{const g=new T.Group,m=new T.Mesh(new T.PlaneGeometry(o.h*t.image.width/t.image.height,o.h),new T.MeshBasicMaterial({map:t,transparent:true}));m.renderOrder=215;m.position.y=o.h/2;g.add(m);let q=0;return S.addProp(o.n,{root:g,dx:o.dx,dy:o.dy,k:1,w:o.w,on(){q=0},step(dt){q+=dt;o.step(m,q)},mouth(){const k=g.scale.x;return[g.position.x+(o.m?.[0]||0)*k,g.position.y+(o.m?.[1]||.6)*k]}})};
   flat(mk.box,{n:'box',h:.70,dx:.12,dy:.02,w:1.15,m:[-.34,.66],step(m,q){const s=q<.4?1+Math.sin(q/.4*Math.PI)*.08:1;m.scale.set(1/s,s,1);m.position.y=.35*s+(q<.22?(1-q/.22)*.7:0)}});
   flat(mk.baby,{n:'baby',h:.70,dx:.12,dy:0,w:1.1,m:[-.36,.62],step(m,q){m.rotation.z=Math.sin(q*1.6)*.05;m.position.y=.41+Math.abs(Math.sin(q*1.6))*.006}});
   // the snake rides along whenever Trevor's face is up
   const sn=snake(200.2,[.36,.58],.074,.0045);sn.root.traverse(m=>{if(m.material)m.material.depthTest=false});S.scene.add(sn.root);sn.root.visible=false;
   const L=[[96,900],[100,760],[84,650],[128,560],[236,478],[330,440],[430,430],[540,452],[640,492],[722,470],[742,392],[706,318],[640,290]];
-  S.extra=(dt)=>{const c=S.cur;sn.root.visible=!!c&&c.n==='tre';if(sn.root.visible)sn.step(dt,L.map(([x,y])=>c.at(x*2,y*2)))}}
+  S.extra=(dt)=>{const c=S.cur;sn.root.visible=!!c&&c.n==='tre';if(sn.root.visible)sn.step(dt,L.map(([x,y])=>c.at((S.asp<.62&&x>540?540+(x-540)*.76:x)*2,y*2)),c.root.scale.x/.665)}}
 // ---- the scoreboard way out in the field, from the end of the movie: lit(k) is how much of the b and the j is on
 export function board(on,off,w){const g=new T.Group,h=w*on.image.height/on.image.width,mk=(t,o)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}));m.position.y=h/2;m.renderOrder=o;m.userData.keep=1;g.add(m);return m},a=mk(off,-9),b=mk(on,-8);g.h=h;g.lit=k=>{b.material.opacity=k};g.day=d=>{const c=1+.75*d;a.material.color.setRGB(c,c,c*1.05);b.material.color.setRGB(c,c,c*1.05)};g.day(1);return g}
 export function note(canvasTex){const t=canvasTex(256,180,x=>{x.save();x.translate(128,90);x.rotate(-.05);x.fillStyle='#fbf3dc';x.strokeStyle='#221619';x.lineWidth=7;x.beginPath();x.moveTo(-104,-62);x.lineTo(98,-68);x.lineTo(106,56);x.lineTo(-98,66);x.closePath();x.fill();x.stroke();x.strokeStyle='#a9c0d8';x.lineWidth=3;for(const y of[-30,-6,18,42]){x.beginPath();x.moveTo(-92,y);x.lineTo(94,y-3);x.stroke()}x.fillStyle='#221619';x.font="italic 700 62px 'Barlow Condensed',cursive";x.textAlign='center';x.textBaseline='middle';x.fillText('Gone',0,-26);x.fillText('fishin’',0,28);x.restore()});return t}
