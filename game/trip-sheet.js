@@ -1,0 +1,2 @@
+// where each picture of the boys trip sits on s/trip.webp: x, y, width, height. Written by trip-src/pack.py
+export const TW=[2048, 1559],TP={"wsign":[4,4,1008,1008],"stairs":[1020,4,370,694],"chair":[1398,4,323,323],"ferry":[4,1020,924,302],"gear":[936,1020,246,280],"gull0":[1190,1020,312,260],"gull1":[1510,1020,312,260],"tape":[4,1330,412,225],"hat":[424,1330,353,216],"cabin":[785,1330,784,168]};

@@ -1,0 +1,9 @@
+// the last fight with real touches only: tap his way, swipe up when he swings, Kick button. fightt.mjs dir w h
+import fs from 'fs';const src=fs.readFileSync('/tmp/s/touch.mjs','utf8').split("let bad=0;")[0].replace("'jam'","'jam'");const tail=`
+await pump(2);await p.tap('#card .go button:nth-child(1)');await pump(10);
+await p.evaluate(()=>{for(const c of g.crew){c.done=1}g.b.x=76;g.v.joke=2;g.cue.length=0;g.fin.start(0)});let seen='',jumps=0,kicks=0,log=[];const kb=await p.evaluate(()=>{const r=document.querySelector('#btns .kick').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+for(let i=0;i<900;i++){const q=await p.evaluate(()=>{pump(4);return{ph:g.fin.phase,m:g.fin.mode,hp:g.fin.hp,d:+(g.v.x-g.b.x).toFixed(2),vf:!!g.v.fall,gr:g.b.ground,f:!!g.b.fall,win:!document.querySelector('#win').hidden,btn:getComputedStyle(document.querySelector('#btns')).opacity,hint:document.querySelector('#hint').textContent}});
+ if(q.ph!==seen){seen=q.ph;log.push(q.ph+' '+i);if(q.ph==='fight'){await pump(20);await p.waitForTimeout(400);await p.screenshot({path:o+'f.jpg',type:'jpeg'});log.push(q.hint)}}if(q.win)break;
+ if(q.ph==='talk'||q.ph==='win'){await down(A,H*.4);await pump(2);await up();continue}if(q.ph!=='fight')continue;
+ const X=q.d>0?A:B;if(q.m==='lunge'&&Math.abs(q.d)<1.7&&q.gr){await down(W*.5,Y);await move(W*.5,Y-20);await move(W*.5,Y-50);await up();jumps++}else if(!q.vf&&Math.abs(q.d)<2.5&&q.gr&&q.m!=='lunge'){await down(...kb);await pump(1);await up();kicks++}else if(!q.vf&&Math.abs(q.d)>1.5){await down(X,Y);await pump(2);await up()}}
+console.log(w,h,JSON.stringify(await p.evaluate(()=>({win:!document.querySelector('#win').hidden,falls:g.st.falls}))),'jumps',jumps,'kicks',kicks,log.join(' | '));await b.close();s.close();`;fs.writeFileSync('/tmp/s/fightt_run'+process.argv[3]+'.mjs',src+tail);await import('/tmp/s/fightt_run'+process.argv[3]+'.mjs');

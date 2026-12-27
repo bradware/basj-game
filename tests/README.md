@@ -1,0 +1,29 @@
+# Tests
+
+Each file is a small robot that opens the game in a browser with [Playwright](https://playwright.dev) and plays, taps or takes pictures. They were written for one particular computer: they expect the game in `/home/user/build/jam` and Playwright in `/opt/node22/lib/node_modules`. Change those two paths at the top of a file to run it somewhere else. Pictures land in `/tmp/s`.
+
+Most take a folder name inside `/home/user/build`, a width, a height, and `26`, `27` or `28` for which Brad. The first line of most files says exactly what they want.
+
+**Plays the whole game**
+- `person.mjs dir who w h seed plain|monkey`: a clumsy person, or random button mashing, from the title to the win screen, with checks on every step
+- `thumb.mjs`: the same with real touches on a phone
+- `full.mjs`: a whole Watch it run
+- `safari.mjs`: in WebKit, the engine Safari uses
+
+**One part at a time**
+- `keys.mjs`, `taps.mjs`, `touch.mjs`: real keyboard, real taps, every finger gesture
+- `jump.mjs`: every obstacle, from a walk and from a run
+- `fight.mjs`, `fightt.mjs`, `yell.mjs`: the last fight, with keys, with touches, and whether every bubble fits
+- `trip.mjs`, `skip.mjs`: the trip after the fight, and skipping it
+- `kicks.mjs`: kicking everybody
+- `talk.mjs`, `twirl.mjs`, `early.mjs`, `back.mjs`, `back2.mjs`: the close-up talks and changing outfits
+- `still.mjs`, `runin.mjs`: the hints when nobody moves, and running through the opening joke
+
+**Things that go wrong**
+- `odd.mjs`, `replay.mjs`: quitting, rotating, double clicks and restarts at bad moments
+- `ctx.mjs`, `snd.mjs`, `songs.mjs`: lost graphics, sound after leaving the page, which song plays when
+- `ttl.mjs`, `notch.mjs`: small phones, and nothing hidden under a notch
+- `prog.mjs`: the loading bar
+
+**Pictures**
+- `jam.mjs`, `film.mjs`, `crew.mjs`: any moment, film strips of Brad, everybody in the line

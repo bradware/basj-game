@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Big Apple Sports Jam</title>
+<meta name="claude:search" content="Home page for Big Apple Sports Jam. Two big comic-book panels in royal blue and white let you choose between playing the game and watching the movie.">
+<meta name="description" content="Play the game or watch the movie.">
+<meta name="theme-color" content="#143f94">
+<meta property="og:title" content="Big Apple Sports Jam">
+<meta property="og:description" content="Play the game or watch the movie.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bigapplesportsjam.com/">
+<meta property="og:image" content="https://bigapplesportsjam.com/art/share-v6.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/basj-icon.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:italic;font-display:swap;src:url(art/bc.woff2) format('woff2')}
+:root{--navy:#143f94;--cream:#fdf6e8;--ink:#221619;--orange:#f6a13a;--cut:7vw;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--navy);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent}
+header{position:relative;z-index:3;display:grid;place-items:center;background:var(--navy);border-bottom:5px solid var(--ink);padding:max(1.6vh,10px,env(safe-area-inset-top)) 16px max(1.6vh,10px)}
+h1{margin:0;line-height:0}h1 img{height:clamp(84px,19vh,190px);width:auto;max-width:82vw}
+nav{position:relative;min-height:0;background:var(--ink)}
+.game,.movie{position:absolute;top:0;bottom:0;width:calc(50% + var(--cut)/2);overflow:hidden;color:inherit;text-decoration:none}
+.game{left:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);background:#7db4ee url(art/field.webp) 50% 60%/cover}
+.movie{right:0;clip-path:polygon(calc(var(--cut) + 6px) 0,100% 0,100% 100%,6px 100%);background:radial-gradient(circle at 55% 45%,#3f7be0,#1f55bd 60%,#184aa8)}
+.who{position:absolute;bottom:0;height:min(94%,44vw);left:50%;transform:translateX(-50%);transform-origin:50% 100%;transition:transform .25s cubic-bezier(.2,.9,.3,1)}
+.game .who{left:47.5%;height:auto;width:min(97%,calc((100vh - 190px)*1.3))}.movie .who{left:53%}
+b{position:absolute;z-index:2;left:50%;bottom:calc(max(2vh,10px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);white-space:nowrap;font:italic 800 clamp(34px,5vw,76px)/1 'Barlow Condensed',Impact,sans-serif;padding:.2em .62em .28em;background:var(--orange);border:4px solid var(--ink);border-radius:.28em;box-shadow:0 .12em 0 var(--ink);transition:transform .15s,box-shadow .15s,background-color .2s}
+.game b{left:45%;bottom:max(2vh,12px,env(safe-area-inset-bottom))}.movie b{left:54%;background:var(--cream)}
+.trailer{transition:background-color .2s;position:absolute;z-index:3;left:calc(75% + 1vw);bottom:max(2vh,10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;place-items:center;min-height:44px;padding:0 1em .1em;white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:.4em;font:italic 800 clamp(20px,1.7vw,26px)/1 'Barlow Condensed',Impact,sans-serif}
+.trailer:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.view{position:absolute;inset:6% 7% 6% calc(var(--cut) + 7%);pointer-events:none;--l:4px solid #fffc}
+.view i{position:absolute;width:44px;height:34px}
+.view i:nth-child(1){left:0;top:0;border-left:var(--l);border-top:var(--l)}.view i:nth-child(2){right:0;top:0;border-right:var(--l);border-top:var(--l)}
+.view i:nth-child(3){left:0;bottom:0;border-left:var(--l);border-bottom:var(--l)}.view i:nth-child(4){right:0;bottom:0;border-right:var(--l);border-bottom:var(--l)}
+.view span{position:absolute;right:16px;top:14px;color:#fff;font:italic 800 clamp(18px,1.9vw,28px)/1 'Barlow Condensed',Impact,sans-serif}
+.view span:before{content:'';display:inline-block;width:.62em;height:.62em;margin-right:.35em;border-radius:50%;background:#f0412e}
+a:focus-visible{outline:0}a:focus-visible b{outline:5px solid #fff;outline-offset:4px}
+@media (hover:hover){.movie:hover b,.trailer:hover{background:var(--orange)}a:hover .who{transform:translateX(-50%) scale(1.04)}a:hover b{transform:translate(-50%,-3px);box-shadow:0 calc(.12em + 3px) 0 var(--ink)}}
+.movie:active b,.movie.on b,.trailer:active,.trailer.on{background:var(--orange);transition-duration:0s}
+a:active b{transform:translate(-50%,.08em);box-shadow:0 .04em 0 var(--ink)}
+@media (max-aspect-ratio:1/1){
+:root{--cut:9vw}h1 img{height:clamp(84px,15vh,170px)}
+.game,.movie{left:0;right:0;width:auto}.trailer{left:50%}
+.game{bottom:auto;height:calc(50% + var(--cut)/2);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),0 100%)}
+.movie{top:auto;height:calc(50% + var(--cut)/2);clip-path:polygon(0 calc(var(--cut) + 6px),100% 6px,100% 100%,0 100%)}
+.who{height:92%}.game .who,.movie .who{left:50%}.game .who{width:min(98%,54vh)}
+b{font-size:clamp(34px,10vw,64px)}.game b{left:50%;bottom:calc(var(--cut) + 2vh)}.movie b{left:50%}
+.view{inset:calc(var(--cut) + 4%) 5% 5% 5%}
+}
+@media (max-height:460px){.game b{bottom:max(8px,env(safe-area-inset-bottom))!important}.game .who{width:min(97%,calc((100vh - 84px)*1.3))}h1 img{height:56px}b{font-size:30px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 52px)}.trailer{bottom:max(6px,env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.who,b{transition:none}}
+</style>
+</head>
+<body>
+<header><h1><img src="art/basj-outlined.svg" alt="Big Apple Sports Jam"></h1></header>
+<nav aria-label="Choose one">
+<a class="game" href="/game"><img class="who crew" src="art/crew-v6.webp" alt=""><b>Play the game</b></a>
+<a class="movie" href="/movie" target="_blank" rel="noopener"><span class="view"><i></i><i></i><i></i><i></i><span>REC</span></span><img class="who" src="art/vid.webp" alt=""><b>Watch the movie</b></a>
+<a class="trailer" href="/trailer" target="_blank" rel="noopener">Watch the trailer</a>
+</nav>
+<script>
+// a tap on a phone is too short to see, so the pressed button stays orange for a moment
+for(const a of document.querySelectorAll(".movie,.trailer"))a.addEventListener("pointerdown",()=>{a.classList.add("on");setTimeout(()=>a.classList.remove("on"),350)});
+</script>
+</body>
+</html>

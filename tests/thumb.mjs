@@ -1,0 +1,14 @@
+// a person with thumbs plays the whole game with real touches: hold ahead, swipe up at obstacles, tap through talks. thumb.mjs dir w h out
+import fs from 'fs';const id=process.argv[3]+'_'+process.argv[4],src=fs.readFileSync('/tmp/s/touch.mjs','utf8').split("let bad=0;")[0],tail=`
+await p.evaluate(()=>0);await pump(2);await p.tap('#card .go button:nth-child(1)');await pump(30);
+let log=[],lastTalk='',taps=0,swipes=0,falls=0,held=0,seen={},t0=Date.now(),stuck=0,lx=0;const mid=async(sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width?[r.left+r.width/2,r.top+r.height/2]:null},sel);
+const release=async()=>{if(held){await up();held=0}};
+for(let i=0;i<1500&&Date.now()-t0<88000;i++){const q=await p.evaluate(()=>{let top=0;pump(3);const T=g.st.talk,L=[...g.slips.filter(s=>!s.used).map(s=>[s.m.position.x,.3]),...[14.4,23,31.4,34,36.6,45,54.2,56.5,66.6].map(x=>[x,.6])].filter(a=>a[0]>g.b.x-.1).sort((a,b)=>a[0]-b[0])[0];return{x:+g.b.x.toFixed(2),vx:g.b.vx,gr:g.b.ground,fall:!!g.b.fall,talk:T&&!T.free?(T.c?.n||T.n):'',ask:!!T?.ask,hey:g.st.hey,next:L?+(L[0]-L[1]-g.b.x).toFixed(2):99,ph:g.fin.on?g.fin.phase:'',m:g.fin.mode,d:g.v.x-g.b.x,vf:!!g.v.fall,win:!document.querySelector('#win').hidden,falls:g.st.falls,cl:document.body.classList.contains('close')}});
+ if(q.win){log.push('WIN');break}if(q.talk&&q.talk!==lastTalk)log.push(q.talk+'@'+q.x);lastTalk=q.talk||lastTalk;
+ if(q.talk||q.ph==='look'){await release();if(q.ask){const k=await mid('#talk button:last-child');if(k){await down(...k);await up();await pump(3)}}else{await down(W*.6,H*.45);await up();await pump(9);taps++}continue}
+ if(q.ph==='fight'){await release();const X=q.d>0?A:B;if(!q.vf&&Math.abs(q.d)<2.5&&q.gr&&q.m!=='lunge'){const k=await mid('#btns .kick');await down(...k);await up()}else if(q.m==='lunge'&&Math.abs(q.d)<1.7){await down(X,Y);await move(X,Y-40);await up();swipes++}else if(!q.vf){await down(X,Y);await pump(2);await up()}continue}
+ if(q.ph)continue;if(!held){await down(A,Y);held=1}
+ if(q.gr&&!q.fall&&q.next<(q.vx>2?.95:.6)&&q.next>-.6){await move(A,Y-18);await move(A,Y-46);await release();await pump(8);swipes++}
+ if(Math.abs(q.x-lx)<.02&&!q.fall){if(++stuck>25){log.push('stuck at '+q.x);await release();await down(A,Y);await move(A,Y-50);await up();stuck=0}}else stuck=0;lx=q.x;
+ if(i%60===30)await p.screenshot({path:o+(i/60|0)+'.jpg',type:'jpeg'})}
+await release();console.log(w,h,JSON.stringify(await p.evaluate(()=>({win:!document.querySelector('#win').hidden,x:g.b.x,hey:g.st.hey,score:g.st.score,falls:g.st.falls}))),'taps',taps,'swipes',swipes,((Date.now()-t0)/1000|0)+' s',log.join(' | '));await b.close();s.close();`;fs.writeFileSync('/tmp/s/thumb_run'+id+'.mjs',src+tail);await import('/tmp/s/thumb_run'+id+'.mjs');
