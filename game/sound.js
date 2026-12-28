@@ -23,6 +23,8 @@ export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1
   halt(){token++;hush=A.low=0;playing=false;try{src?.stop()}catch{}src=null},
   level(duck){if(duck!=null)A.duck=duck;if(C)mus.gain.setTargetAtTime(A.music?(A.talk?.07:A.duck?.15:A.low?.23:.32):0,C.currentTime,.25)},
   toggle(k){A[k]=!A[k];save('basj-'+k,A[k]?1:0);A.wake();if(k==='music'){A.level();if(A.music&&!playing&&!hush){if(A.want)A.play();else if(A.low)A.menu()}}return A[k]},
+  // nobody there for minutes: the music fades and the sound switches itself off until somebody is back
+  nap(on){if(!C||on===!!A.nt)return;clearTimeout(A.nt);A.nt=0;if(on){mus.gain.setTargetAtTime(0,C.currentTime,.6);A.nt=setTimeout(()=>C.suspend()?.catch?.(()=>{}),3500)}else{if(!document.hidden)C.resume()?.catch?.(()=>{});A.level()}},
   hit(n){if(!A.sfx||!C||C.state!=='running')return;const r=REC[n],l=r&&r[0].filter(k=>rec[k]&&(k!==prev[n]||r[0].length<2));if(l?.length){const k=l[Math.random()*l.length|0],s=C.createBufferSource(),v=C.createGain();prev[n]=k;s.buffer=rec[k];v.gain.value=r[1];s.connect(v);v.connect(fx);s.start();return}(FX[n]||(()=>{}))(C.currentTime)}};
 // a tone that slides from f0 to f1, and a burst of filtered noise
 const tone=(t,f0,f1,d,g,type='sine',a=.005)=>{const o=C.createOscillator(),v=C.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(v);v.connect(fx);o.start(t);o.stop(t+d+.03)};

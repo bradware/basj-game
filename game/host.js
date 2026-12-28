@@ -91,7 +91,11 @@ const ui={
   progress(p){$('#load').style.setProperty('--p',6+94*p+'%')}};
 const deals=makeDeals({root:document.body,hud:$('#hO'),I,A,ui,touch,game:()=>game,quiet(){still();for(const k in K)K[k]=I.down[k]=0;I.hit={};axes()}});
 // Watch it is nine minutes without a touch: keep the phone from going to sleep
-let lock=null;const awake=async()=>{try{if(!play){lock?.release();lock=null}else if(!lock&&!document.hidden){lock=await navigator.wakeLock?.request('screen');lock?.addEventListener('release',()=>lock=null)}}catch{}};document.addEventListener('visibilitychange',awake);
+let lock=null,rest=0;const awake=async()=>{try{if(!play||rest){lock?.release();lock=null}else if(!lock&&!document.hidden){lock=await navigator.wakeLock?.request('screen');lock?.addEventListener('release',()=>lock=null)}}catch{}};document.addEventListener('visibilitychange',awake);
+// nobody there: after a minute without a touch or a key (sooner while another window is in front) the start screen, the end screen and a Brad who just stands there get by on a few pictures a second, and the device may go to sleep. After five minutes the picture stands still and the music fades out. The next touch, key or move of the mouse brings everything back at once. A film, a talk or the fight never rests
+let seen=performance.now(),go=null;const rest_=(r,inside)=>{const w=rest;rest=r;document.body.classList.toggle('rest',!!r);awake();if(r>1!==w>1)A.nap(r>1);if(w&&!r&&!inside)go?.()},here=()=>{seen=performance.now();if(rest)rest_(0)},
+  tired=g=>{const t=performance.now()-seen;return t<2e4||I.x||deals.open||(play?watch||!g.quiet:0)||t<6e4&&document.hasFocus()?0:t>3e5?2:1};
+for(const n of['keydown','keyup','pointerdown','pointermove','pointerup','touchstart','wheel','focus'])addEventListener(n,here,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)here()});
 // the home screen: logo, who you are, and the two ways in
 let who=26;try{const w=+localStorage.getItem('basj-who');if(BRADS[w])who=w}catch{}
 function pick(id){who=id;try{localStorage.setItem('basj-who',id)}catch{}game?.wear(id);for(const b of card.querySelectorAll('.who button'))b.setAttribute('aria-pressed',+b.dataset.id===id)}
@@ -132,7 +136,7 @@ async function open(mode=0){const me=++token;cancelAnimationFrame(raf);$('#load'
   const menu=()=>show('','Say hey to the boys. Grab oranges. Watch your step.',[['Play',()=>go_(()=>begin(0))],['Watch it',()=>go_(()=>begin(1))],...(PREVIEW?[['Skip to the fight',()=>go_(ending)]]:[])]),up=()=>Promise.race([Promise.all([...card.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
   $('#load').classList.remove('thin');if(!mode&&!TEST){menu();await up();if(me!==token)return;if(intro)curtain();else $('#load').classList.add('off');VO.first()?.catch(()=>{});
   // the music comes with the first touch or key, also when the park isn't there yet. Or right away, where the browser allows it
-  A.wake();const tune=()=>{if(me===token&&!play&&!A.low&&A.ctx?.state==='running')A.menu()};if(A.ctx){A.ctx.onstatechange=tune;tune()}}
+  A.wake();const tune=()=>{if(me===token&&!play&&!A.want&&!A.low&&A.ctx?.state==='running')A.menu()};if(A.ctx){A.ctx.onstatechange=tune;tune()}}
   const cv=document.createElement('canvas');stage.append(cv);let g;try{const{start}=await(code??=fetch_());g=await start({cv,I,ui,TEST,who})}catch(e){console.error(e);code=null;if(me===token){fail=1;$('#load').classList.remove('off');$('#load').append('The game did not load. Try reloading the page.')}return}
   if(me!==token){g.stop?.();return}game=g;let q=1;const size=()=>g.size(innerWidth,innerHeight,(devicePixelRatio||1)*q);size();open.size=size;g.sim(1/60);g.draw();
   // somebody else picked in the meantime
@@ -143,10 +147,11 @@ async function open(mode=0){const me=++token;cancelAnimationFrame(raf);$('#load'
   // if the computer can't keep up, draw a little softer instead of stuttering
   // Safari holds some pages at 30 pictures a second (low power mode, a page inside a page). Softer doesn't help there, so it's tried for a moment first
   // the clock is the real one, also when a picture takes long: the voices don't wait for it either
-  let last=performance.now(),slow=0,cnt=0,bad=0,was=0,q0=1,fine=0,soft=0,lag=0;const loop=n=>{if(me!==token)return;const raw=(n-last)/1000,dt=Math.min(.3,Math.max(.001,raw));last=n;
+  let last=performance.now(),slow=0,cnt=0,bad=0,was=0,q0=1,fine=0,soft=0,lag=0,nt=0;here();go=()=>{if(me!==token)return;clearTimeout(nt);cancelAnimationFrame(raf);last=performance.now();slow=cnt=lag=0;raf=requestAnimationFrame(loop)};
+  const loop=n=>{if(me!==token)return;{const r=tired(g);if(r!==rest){if(was){q=q0;was=0;size()}slow=cnt=lag=0;rest_(r,1)}}const raw=(n-last)/1000,dt=Math.min(.3,Math.max(.001,raw));last=n;
     // far too slow: don't try things out, go down right away
-    if(raw>.06&&raw<1.5){if(++lag>7&&q>.35){q=Math.max(.35,q*.7);lag=was=0;slow=cnt=0;size()}}else lag=Math.max(0,lag-.5);if(raw>0&&raw<.25){slow+=raw;if(++cnt===(was?25:50)){const a=slow/cnt;if(was){const ok=a<was*.85;fine=ok?0:60;soft=ok;q=ok?Math.max(.5,q0*.8):q0;was=0;size()}else if(fine>0)fine--;else if(a>.0225&&q>.5){if(soft)q=Math.max(.5,q*.8);else{was=a;q0=q;q=.5}size()}slow=cnt=0}}const s=Math.max(1,Math.ceil(dt/.0175));// one bad moment must not freeze the whole game
-    try{steer(dt);for(let k=0;k<s;k++)g.sim(dt/s);g.draw();moves(g,raw)}catch(e){if(bad++<5)console.error(e)}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+    if(rest);else if(raw>.06&&raw<1.5){if(++lag>7&&q>.35){q=Math.max(.35,q*.7);lag=was=0;slow=cnt=0;size()}}else lag=Math.max(0,lag-.5);if(!rest&&raw>0&&raw<.25){slow+=raw;if(++cnt===(was?25:50)){const a=slow/cnt;if(was){const ok=a<was*.85;fine=ok?0:60;soft=ok;q=ok?Math.max(.5,q0*.8):q0;was=0;size()}else if(fine>0)fine--;else if(a>.0225&&q>.5){if(soft)q=Math.max(.5,q*.8);else{was=a;q0=q;q=.5}size()}slow=cnt=0}}const s=Math.max(1,Math.ceil(dt/.0175));// one bad moment must not freeze the whole game
+    try{steer(dt);for(let k=0;k<s;k++)g.sim(dt/s);g.draw();moves(g,raw)}catch(e){if(bad++<5)console.error(e)}if(!rest)raf=requestAnimationFrame(loop);else if(rest<2)nt=setTimeout(()=>{raf=requestAnimationFrame(loop)},70)};raf=requestAnimationFrame(loop)}
 // a third sound button for the voices, only once there are any
 if(VOICES){const b=document.createElement('button');b.id='voice';b.hidden=true;b.title='Voices';b.setAttribute('aria-label','Voices');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#221619" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="8.6" cy="8" r="4.1" fill="#221619"/><path d="M2 20.6c.5-4 2.9-5.9 6.6-5.9s6.1 1.9 6.6 5.9z" fill="#221619"/><path d="M15.7 5.4c1 1.6 1 3.7 0 5.3M19.3 3c2 3.1 2 7 0 10.1"/><path class="no" d="M3 3l18 18" stroke="#c23a2a" stroke-width="3"/></svg><b>Voices</b>';$('#sound').after(b);VO.found=()=>{b.hidden=false;ui.tw=null}}
 // the very first tap only wakes the sound. If it lands on the sound button, or nothing has really been heard yet, the sound stays on
