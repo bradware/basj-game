@@ -9,7 +9,7 @@ export async function start({cv,I,ui,TEST,who=26}){
   let got=0;const N_=25,s_=p=>p.then(r=>{ui.progress(++got/N_);return r}),people=['dou','lac','ban','tri','ant'],px=n=>CREW.find(c=>c.n===n).x-5;fresh(G);
   // what the first picture needs is asked for at once. The rest comes while he walks: next to each name, how far down the path it is needed
   const st_=makeStage(G);st_.catch(()=>{});for(const v of['_fr','_sd','_lg'])ahead(BRADS[who].f+v);
-  const LATE={pile:-3,ads:-2,own:5,base:0,bench:0,bb:2,cooler1:6,box:px('lac'),ps:px('lac'),batw:12,cooler2:15,val:px('rei'),stand1:22,stand2:24,stand3:26,eggs:9,glove:30,baby:px('tre'),snake:px('tre'),snakeh:px('tre'),batb:48,bon:55,boff:55,dusk:55,cam:56};
+  const LATE={pile:-3,ads:-2,own:5,far:9,base:0,bench:0,bb:2,cooler1:6,box:px('lac'),ps:px('lac'),batw:12,cooler2:15,val:px('rei'),stand1:22,stand2:24,stand3:26,eggs:9,glove:30,baby:px('tre'),snake:px('tre'),snakeh:px('tre'),batb:48,bon:55,boff:55,dusk:55,cam:56};
   const P_=Promise.all([...['sky','trees','trunk','b0','b1','b2','b3','shade','tufts','fence'].map(async n=>[n,await s_(load(`s/${n}.webp`))]),...Object.keys(LATE).map(async n=>[n,await soon(`s/${n}.webp`,LATE[n])])]);
   const CL=json('clips.json'),Q_=Promise.all([load('a3/dirt.jpg',true,1),load('a3/grass.jpg',true,1),CL,cutout('rei_fr','',px('rei')),cutout('vid_fr'),soon('p/ball.png',px('rei')),CL.then(c=>lower(c,{ph:.37})),cutout('alt','',px('dou')+1),cutout('antA','',5),cutout('antB','',6),cutout('douB','douT',px('dou')+4),cutout('triB','',px('tri')+4),cutout('banB','',px('ban')+4),cutout('dog','',px('tri')+3),cutout('fred','',px('tri')),cutout('treS','',px('tre')),cutout('tre','',px('tre')+3),cutout('vid_fi','',58),cutout('doua','',px('dou')+2),cutout('vid_lf'),cutout('vid_ln'),...people.map(n=>cutout(n,'',px(n)-(n==='ant'?5:0)))].map(s_));
   Q_.catch(()=>{});const P=Object.fromEntries(await P_);
@@ -138,7 +138,7 @@ export async function start({cv,I,ui,TEST,who=26}){
   // the last thing that happens: everybody gets on a jet
   const trip=makeTrip({ads:()=>ads,fresh:r=>fin.fresh(r),rei,G,scene,cam,crew,ui,AX,mV,mFred,blobT,puff,kit:()=>kit,sfx:n=>ui.sfx?.(n),music:n=>ui.music?.(n),shake:k=>shake=k,talk:q=>talk=q,hurry(){if(talk)talk.t=99},busy:()=>!!talk,end(){live=0;ui.end?.({score,TOTAL,told:auto?0:told.size,STORIES,hey,n:CREW.length,kicks:kicks+fk,falls,who:kit.w.name})}});
   // the background: nothing in it can be touched
-  const JG=makeJudge(scene,blob),ads=makeAds({judge:JG,scene,ads:P.ads,eggs:P.eggs,own:P.own,crew,tall,aspect:()=>cam.aspect});
+  const JG=makeJudge(scene,blob),ads=makeAds({judge:JG,scene,ads:P.ads,eggs:P.eggs,own:P.own,far:P.far,sfx:n=>ui.sfx?.(n),crew,tall,aspect:()=>cam.aspect});
   // the cat has the other end of Trevor's bench
   ads.pic('cat',.50,{x:tr.x-.69,y:.385,z:-2.28,o:9.35,c:0xf4eee6});
   fin.tee=ads.pic('shirt',.50,{o:16,foot:0});fin.tee.visible=false;
@@ -228,7 +228,7 @@ export async function start({cv,I,ui,TEST,who=26}){
     if(live&&!auto&&!fin.on&&!talk&&!hold){if(!eggs.prem&&score>=10){eggs.prem=1;ui.premium?.()}
       eggs.calm=b.ground&&!b.fall&&!b.kick&&!v.fall&&crew.every(c=>c.done||Math.abs(c.x-b.x)>2.4)?(eggs.calm||0)+dt:0;
       // the sign of the fracking club is right in front of him, between the bat and the cooler. Missed that one? Then the first quiet moment after Rei
-      if(!eggs.vote&&t-(eggs.card??-99)>15&&(b.x>20.5&&b.x<22.45&&eggs.calm>0||b.x>29&&eggs.calm>.8)){eggs.vote=1;ui.donate?.()}
+      if(!eggs.vote&&t-(eggs.card??-99)>15&&(b.x>20.5&&b.x<22.45&&eggs.calm>0||b.x>29&&eggs.calm>.8&&hey<CREW.length)){eggs.vote=1;ui.donate?.()}
       // they do not stop texting
       if(eggs.text&&(eggs.text-=dt)<=0&&eggs.calm>.5){eggs.text=0;ui.egg?.(eggs.gave?'New text from the GOP: “Great news! Now we’re $12 short.”':'New text from the GOP: “Was it something we said?”')}else if(eggs.text<0)eggs.text=.01}
     // ---- things to find
@@ -243,7 +243,7 @@ export async function start({cv,I,ui,TEST,who=26}){
     for(const c of crew)if(c.gone){const g0=c.gone;c.gone+=dt;if(!c.gone)c.gone=.001;const q=c.gone,p=c.looks[c.look],U=RUN[c.n];if(q<=0){c.q.step(dt);continue}
       // turn round (a quick paper turn), then off into the park: Banjo Guy goes over the fence, Tripp straight through the gap in the crowd
       const tn=ss(.08,.30,q),z=-1.55-Math.max(0,q-.34)*(c.go==='hop'?5.2:6.4)*(c.go==='hop'&&q>.52&&q<.95?.75:1);p.root.visible=tn<.5;p.root.scale.x=p.root.scale.y*Math.max(.05,1-tn*2);p.show();const R=U.p.root;R.visible=tn>=.5&&z>-60;R.scale.x=R.scale.y*Math.max(.05,tn*2-1);
-      const up=U.step(dt),over=z<-1.75&&z>-4.6?Math.sin((z+1.75)/-2.85*Math.PI)*1.30:0;R.position.set(c.x+(c.go==='run'?Math.max(0,-z-1.55)*.10:0),over+up*.05,z);U.p.order(z>-3.05?12:1.2);c.sh.visible=!over&&z>-40;c.sh.position.set(R.position.x,.014,z);if(c.go==='hop'&&g0<.52&&q>=.52)ui.sfx?.('jump');if(c.n==='tri'&&g0<.46&&q>=.46)loose(R.position.x+.16,.86,z)}roll(dt);
+      const up=U.step(dt),over=z<-1.75&&z>-4.6?Math.sin((z+1.75)/-2.85*Math.PI)*1.30:0;R.position.set(c.x+(c.go==='run'?Math.max(0,-z-1.55)*.10:0),over+up*.05,z);U.p.order(z>-3.05?12:z>(tall()?-11.6:-15.5)?1.2:1.04);c.sh.visible=!over&&z>-40;c.sh.position.set(R.position.x,.014,z);if(c.go==='hop'&&g0<.52&&q>=.52)ui.sfx?.('jump');if(c.n==='tri'&&g0<.46&&q>=.46)loose(R.position.x+.16,.86,z)}roll(dt);
     // he breathes, and he has something to say when somebody kicks Rei
     {const m=kx.on&&kx.c.n==='rei';if(m&&!val.m){val.hop=.001;ui.sfx?.('bark')}val.m=m;if(val.hop&&(val.hop+=dt)>.62)val.hop=0;val.position.y=val.y0+Math.abs(Math.sin(val.hop/.62*6.283))*.09;val.scale.y=1+Math.sin(t*2.1)*.006}
     if(b.x>44)dress_();weep(dt);JG.step(dt,camx??b.x);ads.step(dt,b,camx??b.x,cam,live&&!talk?.c,fin.on,S.want&&S.k>.9,auto);
@@ -255,7 +255,7 @@ export async function start({cv,I,ui,TEST,who=26}){
     // Rei keeps it up
     {const RX=rei.root.position.x,RZ=rei.root.position.z;if(Math.abs(b.x-RX)<20){J.u+=dt/.70;const ju=kx.ju;jb.visible=ju==null;if(ju!=null)J.u=ju;if(J.u>=1){J.u-=1;J.side=(Math.random()-.5)*50}const w2=J.u>.5?J.u-1:J.u;J.k=Math.exp(-((w2/.13)**2));const Q=rei.B;Q.thL.r=-.12+.27*J.k;Q.shL.r=.10-.20*J.k-.07*Math.sin(J.u*6.28);Q.ftL.r=.02-.10*J.k;Q.hips.ty=8-14*J.k;Q.head.r=.05-.04*Math.sin(J.u*Math.PI)+(rei.stare||0);Q.head.sx=1-.3*(rei.stare||0);Q.head.tx=23*(rei.stare||0);Q.chest.r=.012*J.k+.16*(rei.stare||0);rei.show();const[bx,by]=rei.pt(92+(J.side||0)*Math.sin(J.u*Math.PI),1655-144);jb.position.set(RX+bx*1.86,(by+.296*4*J.u*(1-J.u))*1.86,RZ+.15);jb.rotation.z+=dt*2.2}if(fin.on&&who_('rei').q.hop!=null){const c=who_('rei');c.hp=Math.max(0,(c.hp||0)-dt*2.2);if(c.q.hop){c.hp=1;c.q.hop=0}rei.inner.position.y=Math.abs(Math.sin(c.hp*Math.PI*2))*.12}}
     if(live&&(!talk||talk.free)&&!v.fall&&!b.kick&&cue.length&&(cue[0][1]-=dt)<0){const n=cue.shift()[0];talk={n,L:TALK[n],i:0,t:0,free:1};v.quiet=2}
-    if(hey>=CREW.length&&!talk&&live&&!fin.on){done+=dt;if(done>(crew.some(c=>c.gone&&c.gone<4.2)?9:1.4)||crew.every(c=>!c.go||c.gone>4.2)&&done>1.4)fin.start(auto)}fin.step(dt);if(fin.phase==='fight'&&!auto){b.idle=I.x||b.kick||!b.ground||b.fall?0:(b.idle||0)+dt;if(b.idle>6){b.idle=0;ui.hint(I.touch?'Tap Kick when he gets close. Swipe up when he swings.':'K to kick him when he gets close. Space when he swings.',5)}}
+    if(who_('tri').gone>1)ads.wed();if(hey>=CREW.length&&!talk&&live&&!fin.on){done+=dt;if(!ads.wedding&&(done>(crew.some(c=>c.gone&&c.gone<4.2)?9:1.4)||crew.every(c=>!c.go||c.gone>4.2)&&done>1.4))fin.start(auto)}fin.step(dt);if(fin.phase==='fight'&&!auto){b.idle=I.x||b.kick||!b.ground||b.fall?0:(b.idle||0)+dt;if(b.idle>6){b.idle=0;ui.hint(I.touch?'Tap Kick when he gets close. Swipe up when he swings.':'K to kick him when he gets close. Space when he swings.',5)}}
     if(live&&!talk&&!fin.on&&hey<CREW.length&&b.x>END+1.6&&!v.told){v.told=1;const m=crew.filter(c=>!c.done).map(c=>NAME[c.n]);ui.hint(`You still need to say hey to ${m.join(', ')}. Head back left.`,8)}if(b.x<END-3)v.told=0;
     // ---- camera: leads the way he runs, pushes in when somebody talks
     const T_=tall(),L0=talk&&talk.L[talk.i],foc=talk&&!talk.free?1:0;zoom+=(foc-zoom)*(1-Math.exp(-(foc?3.2:4)*dt));if(foc){const c=talk.c,mid=((c?c.x:v.x)+(talk.at??b.x))/2-(T_?0:.12),f2=L0?.[2]?.f;zx+=(( f2?f2[0]+(c?.x||v.x):mid)-zx)*(zoom<.05?1:1-Math.exp(-5*dt));zy+=((f2?f2[1]:1.40)-zy)*(1-Math.exp(-5*dt))}

@@ -30,4 +30,4 @@ export function makeJudge(scene,blob,X=25.0){
   return{all,get ready(){return!!g},set(map){if(g)return;map.anisotropy=8;g=painted(map,'g',1.82);j=painted(map,'j',2.34);put(g,X,1.15);put(j,X+1.10,1.35);j.order(2.62)},
     // go: he shows it off now
     go(){if(g&&!on){on=1;e=0}},get busy(){return on},
-    step(dt,cx){if(!g||abs(cx-X)>9)return;if(on){e+=dt;g.lift=(E(.15,.35,e)-E(.45,.65,e))+(E(.75,.95,e)-E(1.15,1.4,e));j.nod=-.13*(E(1.7,2.1,e)-E(3.3,3.7,e))+.03*(E(3.9,4.1,e)-E(5,5.4,e));if(e>5.6)on=0}else g.lift=j.nod=0;g.step(dt);j.step(dt)}}}
+    step(dt,cx){if(!g)return;if(abs(cx-X)>9){on=0;return}if(on){e+=dt;g.lift=(E(.15,.35,e)-E(.45,.65,e))+(E(.75,.95,e)-E(1.15,1.4,e));j.nod=-.13*(E(1.7,2.1,e)-E(3.3,3.7,e))+.03*(E(3.9,4.1,e)-E(5,5.4,e));if(e>5.6)on=0}else g.lift=j.nod=0;g.step(dt);j.step(dt)}}}
