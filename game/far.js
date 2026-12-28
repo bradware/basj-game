@@ -27,7 +27,7 @@ export function makeFar({scene,pic,map,hw,tall,sfx,tree}){
   // ---- one dollar. Brad gives them away for nothing
   const SX=11.6,SY=1.03,SZ=-27,SK=1.55,ST=root(SX,SY,SZ),sb=pic('standb',2.7,{o:-9.72,c:C}),seller=pic('goose',.80,{x:-.50,y:.60,o:-9.71,c:C}),sf=pic('standf',2.7,{o:-9.70,c:C}),pr=pic('price',2.15,{x:-.02,y:2.13,o:-9.69,c:C});hang(ST,sb,seller,sf,pr);ST.scale.setScalar(SK);seller.scale.x=-1;
   const row=[[-1.98,.74,1],[-2.74,.82,.95],[-3.44,.70,1],[-4.16,.78,.97],[-4.72,.34,1]].map(([x,w,k],i)=>{const m=pic(i<4?'goose':'pigeon',w,{x,o:-9.68-i*.002,c:C});hang(ST,m);m.i=i;m.x0=x;return m}),ss_=[shade(SX,2.7*SK,SY,SZ,-9.75),...row.map(m=>shade(SX+m.x0*SK,m.w*.9*SK,SY,SZ,-9.75))];
-  const shop=(dt,cx)=>{const on=!tall()&&see(SX-1.8,6,cx,SZ);ST.visible=on;for(const m of ss_)m.visible=on;if(!on)return;seller.rotation.z=.04+sin(t*1.9)*.05;seller.position.y=.60+abs(sin(t*2.6))*.02;pr.rotation.z=-.03+sin(t*.9)*.006;
+  const shop=(dt,cx)=>{const on=see(SX-1.8,6,cx,SZ);ST.visible=on;for(const m of ss_)m.visible=on;if(!on)return;seller.rotation.z=.04+sin(t*1.9)*.05;seller.position.y=.60+abs(sin(t*2.6))*.02;pr.rotation.z=-.03+sin(t*.9)*.006;
       row.forEach((m,i)=>{const q=(t*.55+i*.37)%5,look=i&&i<4&&q>3.1&&q<3.9;m.scale.x=look?-1:1;m.rotation.z=sin(t*1.6+i*1.9)*.035;m.scale.y=1+sin(t*2.2+i)*.012;m.position.y=i===4?abs(sin(t*5))*.10*(q<1.2?1:0):0})};
 
   // ---- found

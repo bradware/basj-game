@@ -9,7 +9,7 @@ export async function start({cv,I,ui,TEST,who=26}){
   let got=0;const N_=25,s_=p=>p.then(r=>{ui.progress(++got/N_);return r}),people=['dou','lac','ban','tri','ant'],px=n=>CREW.find(c=>c.n===n).x-5;fresh(G);
   // what the first picture needs is asked for at once. The rest comes while he walks: next to each name, how far down the path it is needed
   const st_=makeStage(G);st_.catch(()=>{});for(const v of['_fr','_sd','_lg'])ahead(BRADS[who].f+v);
-  const LATE={pile:-3,ads:-2,own:5,far:9,base:0,bench:0,bb:2,cooler1:6,box:px('lac'),ps:px('lac'),batw:12,cooler2:15,val:px('rei'),stand1:22,stand2:24,stand3:26,eggs:9,glove:30,baby:px('tre'),snake:px('tre'),snakeh:px('tre'),batb:48,bon:55,boff:55,dusk:55,cam:56};
+  const LATE={loop:-4,pile:-3,ads:-2,own:5,far:9,base:0,bench:0,bb:2,cooler1:6,box:px('lac'),ps:px('lac'),batw:12,cooler2:15,val:px('rei'),stand1:22,stand2:24,stand3:26,eggs:9,glove:30,baby:px('tre'),snake:px('tre'),snakeh:px('tre'),batb:48,bon:55,boff:55,dusk:55,cam:56};
   const P_=Promise.all([...['sky','trees','trunk','b0','b1','b2','b3','shade','tufts','fence'].map(async n=>[n,await s_(load(`s/${n}.webp`))]),...Object.keys(LATE).map(async n=>[n,await soon(`s/${n}.webp`,LATE[n])])]);
   const CL=json('clips.json'),Q_=Promise.all([load('a3/dirt.jpg',true,1),load('a3/grass.jpg',true,1),CL,cutout('rei_fr','',px('rei')),cutout('vid_fr'),soon('p/ball.png',px('rei')),CL.then(c=>lower(c,{ph:.37})),cutout('alt','',px('dou')+1),cutout('antA','',5),cutout('antB','',6),cutout('douB','douT',px('dou')+4),cutout('triB','',px('tri')+4),cutout('banB','',px('ban')+4),cutout('dog','',px('tri')+3),cutout('fred','',px('tri')),cutout('treS','',px('tre')),cutout('tre','',px('tre')+3),cutout('vid_fi','',58),cutout('doua','',px('dou')+2),cutout('vid_lf'),cutout('vid_ln'),...people.map(n=>cutout(n,'',px(n)-(n==='ant'?5:0)))].map(s_));
   Q_.catch(()=>{});const P=Object.fromEntries(await P_);
@@ -138,7 +138,7 @@ export async function start({cv,I,ui,TEST,who=26}){
   // the last thing that happens: everybody gets on a jet
   const trip=makeTrip({ads:()=>ads,fresh:r=>fin.fresh(r),rei,G,scene,cam,crew,ui,AX,mV,mFred,blobT,puff,kit:()=>kit,sfx:n=>ui.sfx?.(n),music:n=>ui.music?.(n),shake:k=>shake=k,talk:q=>talk=q,hurry(){if(talk)talk.t=99},busy:()=>!!talk,end(){live=0;ui.end?.({score,TOTAL,told:auto?0:told.size,STORIES,hey,n:CREW.length,kicks:kicks+fk,falls,who:kit.w.name})}});
   // the background: nothing in it can be touched
-  const JG=makeJudge(scene,blob),ads=makeAds({judge:JG,scene,ads:P.ads,eggs:P.eggs,own:P.own,far:P.far,sfx:n=>ui.sfx?.(n),crew,tall,aspect:()=>cam.aspect});
+  const JG=makeJudge(scene,blob),ads=makeAds({judge:JG,scene,ads:P.ads,eggs:P.eggs,own:P.own,far:P.far,loop:P.loop,sfx:n=>ui.sfx?.(n),crew,tall,aspect:()=>cam.aspect});
   // the cat has the other end of Trevor's bench
   ads.pic('cat',.50,{x:tr.x-.69,y:.385,z:-2.28,o:9.35,c:0xf4eee6});
   fin.tee=ads.pic('shirt',.50,{o:16,foot:0});fin.tee.visible=false;

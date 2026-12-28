@@ -1,0 +1,2 @@
+// where each picture sits on its sheet: x, y, width, height. Written by goose-src/loop.py
+export const LOOP=[700,683,{"hdog":[4,4,162,270],"hkwing":[174,4,211,205],"goal":[393,4,292,184],"gbody":[4,282,185,176],"hair":[197,282,258,140],"hkbody":[4,466,285,124],"saver":[297,466,193,106],"hshin":[498,466,81,103],"hthigh":[587,466,43,86],"harm":[4,598,92,81],"gwing":[104,598,114,75],"hkcap":[226,598,118,68],"glint":[352,598,60,60],"sball":[420,598,50,50],"gleg":[478,598,40,48]}];

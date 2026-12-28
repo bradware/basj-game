@@ -46,6 +46,8 @@ export function makeTrip(X){
       {const q=take('ban');q.r.scale.setScalar(2.15);q.r.position.set(jx(2288),jy(372)-.875*2.15,0);j.add(q.r);q.p.order(5);tint(q.r,0xffeede);q.pl=[pl(1,0,0),pl(-1,0,0),pl(0,1,0)];q.i=8;clip(q.r,q.pl);L.seat.ban=q;hat=bit('hat',.42,5.5,j,0);hat.material.color.set(0xffeede)}
       // no seat was ever going to be big enough
       if(P.judge){const H=3.3,UP=.27,q=L.tall=painted(P.judge,'j',H,.845-UP/H),x=jx(1786);q.wind=1;q.order(2.2,31);q.root.position.set(x,ROOF+UP-.845*H,0);j.add(q.root);const o=q.hole(1.12);o.scale.y=.62;o.renderOrder=31.5;o.position.set(x,ROOF-.045,0);j.add(o);flat(q.root);flat(o);tint(q.root,0xffeede);tint(o,0xffeede);if(L.seat.rei){L.seat.rei.stare=STARE;L.seat.rei.r.position.x-=.09}}
+      // there is something on the wing
+      if(X.ads?.()?.loops){const q=L.goose=X.ads().loops.goose(12,.00215);flat(q);tint(q,0xffeede);j.add(q);q.position.set(jx(1262)-.26,jy(612)+q.hip,0)}
       // the camera man, taped to the roof
       {const p=X.mV(30);p.root.scale.setScalar(1.8);flat(p.root);p.order(30);const g=new T.Group;g.add(p.root);p.inner.scale.x=-1;g.position.set(jx(1560),ROOF-.07,0);j.add(g);const tp=bit('tape',1.12,32,g);tp.position.set(-.02,-.12,0);tint(p.root,0xffeede);tp.material.color.set(0xffeede);ry={n:'v',p,r:g,h:1.8,nod:new Spring(0,11,.4),hop:0,k:0};L.seat.v=ry}
       // air rushing by
@@ -60,6 +62,8 @@ export function makeTrip(X){
       if(L.row.tri){const p=X.mFred(22),r=p.root;p.root.scale.setScalar(.52);r.position.set(2.96,-.42,0);S.add(r);flat(r);tint(r,0xf1eef4);bl(2.96,.6,-.40);L.fred=p;p.show()}
       if(P.judge){const q=L.tall=painted(P.judge,'j',2.42),x=-3.70;q.order(9.4);q.root.position.set(x,-.26,0);S.add(q.root);flat(q.root);tint(q.root,0xf1eef4);bl(x,1.2,-.24);if(L.row.rei)L.row.rei.stare=-STARE}
       {const c=bit('chair',.86,9);c.position.set(-4.75,-.10,0);c.material.color.set(0xe9e4e4);bl(-4.75,.9,-.08)}
+      // it has a seat, and it's the only one
+      if(L.goose){const q=L.goose;S.add(q);q.scale.setScalar(1);q.rotation.z=0;q.position.set(-4.62,.30,0);tint(q,0xf1eef4);q.traverse(m=>{if(m.isMesh)m.renderOrder+=-2.9})}
       ry.r.position.set(jx(1390),ROOF-.07,0);ry.r.scale.setScalar(1/.74);ry.r.rotation.z=0;tint(ry.r,0xf1eef4);j.add(ry.r);ry.p.order(-5);ry.r.children[1].renderOrder=-4;L.row.v=ry;
       const s=L.sign=bit('wsign',3,8);s.position.set(SX,-.36,0);bl(SX-.92,.7,-.34);bl(SX+.92,.7,-.34);L.gull=[bit('gull0',.62,8.5),bit('gull1',.62,8.5)];for(const g of L.gull){g.position.set(SX+.6,2.57,0);g.scale.x=-1}L.gull[1].visible=false},
     skip(){if(ph&&ph!=='end')F.end()},
@@ -80,7 +84,7 @@ export function makeTrip(X){
       if(ph==='air'||ph==='gold'){const j=L.jet,g=ph==='gold'?t:0;j.position.set(Math.sin(t*.5)*.10+ss(.2,2.6,g)*2,Math.sin(t*1.3)*.09+Math.sin(t*.47)*.08-ss(0,2.6,g)*(tall?9:6),0);j.rotation.z=Math.sin(t*.8)*.006-ss(0,1.4,g)*.10;
         L.sea.forEach((m,i)=>{m.material.map.offset.x+=dt*[.010,.028,.085][i]});for(const m of L.wind){m.k+=dt*(.9+m.y);if(m.k>1){m.k-=1;m.y=Math.random()}m.position.set(mix(24,-6,m.k),mix(1.2,6.4,m.y),0);m.scale.x=2.2+m.y*2;m.material.opacity=.42*Math.sin(m.k*Math.PI)}
         for(const n in L.seat){const q=L.seat[n];live(q,dt);q.p.inner.position.y=0;if(q.pl){const x=j.position.x+(n==='ban'?jx(2330):WIN(q.i)),w=n==='ban'?.84:.47;q.pl[0].constant=-(x-w);q.pl[1].constant=x+w;q.pl[2].constant=-(j.position.y+(n==='ban'?jy(446):WY-.52))}}
-        L.tall?.step(dt);ry.r.rotation.z=.15+Math.sin(t*23)*.012+Math.sin(t*3.1)*.03;ry.p.B.head.r+=.05*Math.sin(t*19);
+        L.tall?.step(dt);/* it holds on, more or less */if(L.goose){const q=L.goose,g=t%9.5,u=ss(6.2,6.7,g)*(1-ss(8.6,9.1,g));q.position.x=jx(1262)-.26-u*.42+Math.sin(t*2.1)*.015;q.position.y=jy(612)+q.hip+u*(.10+.05*Math.sin(t*13));q.rotation.z=.10+Math.sin(t*17)*.015+u*.16;q.scale.x=g>2.6&&g<4.4?-1:1;q.pose(t*(u?19:0),u,0,u,t)}ry.r.rotation.z=.15+Math.sin(t*23)*.012+Math.sin(t*3.1)*.03;ry.p.B.head.r+=.05*Math.sin(t*19);
         {const p=L.seat.ban.p,M=p.B.head?.M||p.b[p.b.length-1].M,m=p.m,X0=m.cx+hatAt[0],Y0=m.foot-hatAt[1],s=2.15/m.h;hat.position.set(L.seat.ban.r.position.x+(M[0]*X0+M[2]*Y0+M[4]-m.cx)*s,L.seat.ban.r.position.y+(m.foot-(M[1]*X0+M[3]*Y0+M[5]))*s,0);hat.rotation.z=-Math.atan2(M[1],M[0])+.05}
         const T0=tall?3.0:2.3,sp=li>=0&&TRIP.air[li]?TRIP.air[li][0]:'';
         if(ph==='gold'){hx=11;hy=tall?5.6:4.6;hv=tall?11:8;rate=1.4;if(t>2.9)F.isle()}
@@ -89,6 +93,7 @@ export function makeTrip(X){
         if(ph==='air'&&li<0)I.hit.a=I.hit.b=I.hit.u=0}
       if(ph==='isle'||ph==='end'&&on===2&&L.row){if(ph==='end')t=Math.max(t,4);if(fr)fr.position.x+=dt*.34;for(const n in L.row){const q=L.row[n];live(q,dt);if(n!=='v')q.p.inner.position.y=Math.abs(Math.sin(Math.min(1,q.hop)*Math.PI*2))*.13}
         if(L.tall){L.tall.nod=li===0&&lt>1.3||li===1&&lt<1.3||ph==='end'?-.085:0;L.tall.step(dt)}
+        if(L.goose)L.goose.pose(0,0,0,0,t);
         // the gull has something to say about it
         const cry=t>1.05&&t<1.75||ph==='isle'&&TRIP.isle[li]?.[0]==='dou'&&lt>.9&&lt<1.5,f=cry&&Math.sin(t*30)>0;if(cry&&!sh){sh=1;sfx('gull')}if(!cry)sh=0;L.gull[0].visible=!f;L.gull[1].visible=!!f;L.gull[0].rotation.z=cry?.12:Math.sin(t*1.7)*.02;
         const sp=TRIP.isle[li]?.[0],go=ss(2.3,3.5,t);if(t<2.3){hx=SX;hy=tall?1.55:1.35;hv=tall?3.5/asp:Math.max(4.2,3.6/asp);rate=9}else{const x=sp?L.row[sp].r.getWorldPosition(V).x:.2;hx=tall?(sp==='rei'||li<0?-3.12:cl(x,-2.7,3.6)):mix(.2,x,.2);hy=tall?1.95:2.3;hv=tall?3.3/asp:Math.max(sp==='v'?5.9:5.6,8.9/asp);rate=t<3.6?3.4:tall?5:3}
