@@ -5,7 +5,7 @@ export const VOICES=1;
 // 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;
 // shown on the start screen while PREVIEW is 1, to tell one test version from the next
-export const BUILT='Dec 27, 7:26 PM';
+export const BUILT='Dec 27, 7:57 PM';
 // when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
 export const RYAN_TALKS=2;
 // 0: Brad has no voice, only a few bubbles where a joke needs his line. 1: his recordings play
@@ -23,8 +23,8 @@ export const NAME={dou:'Doug',lac:'Lachie',ban:'Banjo Guy',tri:'Tripp',ant:'Anth
 export const LEVEL={
   solid:[[14.4,0],[23.0,1],[31.4,2],[34.0,3],[36.6,4],[45.0,0],[54.2,1],[56.5,0],[66.6,1]],            // 0 blue cooler, 1 red cooler, 2 to 4 bleachers one to three steps high
   slips:[[11.6,'b'],[20.6,'w'],[25.0,'b'],[43.4,'b',1.7],[47.0,'w'],[52.6,'b',2.0],[57.4,'n'],[62.6,'b'],[64.2,'w'],[69.0,'b',2.0]],   // b baseball, w wooden bat, n blue bat; a third number makes it roll at you
-  arcs:[[3.4,3,.9],[11.6,3,.95,.55,.6],[14.4,5,1.05,.75],[20.6,3,.95,.55,.6],[23.0,5,1.05,.75],[31.4,2,1.35,0,.8],[34.0,2,1.77,0,.8],[36.6,3,2.2,0,.75],[45.0,5,1.05,.75],[47.0,3,.95,.55,.6],[55.3,6,1.2,.8],[57.4,3,.95,.55,.6],[63.4,5,.95,.6,.7],[66.6,5,1.05,.75]],
-  trees:[[-3.4,0],[10.6,1],[21.4,0],[33.0,1],[44.2,0],[52.4,1],[63.2,0],[85,1]],leaves:[1.5,16,30,47,58,66],benches:[4.6,15.2,30.4,46.8,59.4,66.8],piles:[1.2,24.6,61.8],bases:[5.2,36.2,65.2],glove:41.9};
+  arcs:[[3.4,3,.9],[11.6,3,.95,.55,.6],[14.4,5,1.05,.75],[20.6,3,.95,.55,.6],[22.7,4,1.05,.7],[31.4,2,1.35,0,.8],[34.0,2,1.77,0,.8],[36.6,3,2.2,0,.75],[45.0,5,1.05,.75],[47.0,3,.95,.55,.6],[55.3,6,1.2,.8],[57.4,3,.95,.55,.6],[63.4,5,.95,.6,.7],[66.6,5,1.05,.75]],
+  trees:[[-3.4,0],[10.6,1],[21.4,0],[33.0,1],[44.2,0],[52.4,1],[63.2,0],[85,1]],leaves:[1.5,16,30,47,58,66],benches:[4.6,15.2,30.4,46.8,59.4,66.8],piles:[1.2,61.8],bases:[5.2,36.2,65.2],glove:41.9};
 // who speaks: b Brad, o the guy, v the camera man. Two texts means Spanish with subtitles.
 // The guys do the talking. Brad only gets a line when it sets something up.
 // Extras: look (change outfit), t (seconds), g (cut to a whole-body shot), do (hair, socks)

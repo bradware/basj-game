@@ -2,12 +2,13 @@
 // 'playback' below: an iPhone with its ring switch on silent mutes sound made this way, unless the page says that it plays media, like a video.
 import {later} from './line.js';const SOON=/kick|down|whip/;
 let C=null,out,mus,fx,src=null,bufs={},cur=0,playing=false,token=0;const LIST=['au/jam.mp3','au/heroes.mp3'];
-const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+// every visit starts with the sound and the voices on. Switched off, they stay off until the page is closed
+const read=(k,d)=>{try{return sessionStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}};
 // tunes made for the game: file, where the loop starts and ends in seconds. And what plays if one can't be loaded
 const OWN={fight:['au/fight.mp3',.154,38.554],win:['au/win.mp3',.154,32.154],lux:['au/luxury.mp3',.154,21.0236]},OLD={fight:0,win:1};
 // recorded effects: files (one is picked, never the same twice in a row) and how loud. Until they are loaded the ones made on the spot below do the job
 const REC={kick:[['kick1','kick2','kick3','kick4'],.95],ko:[['ko'],1.1],down:[['fall'],.9],whip:[['whoosh'],.7],crowd:[['cheer'],.8],kiss:[['kiss'],.9],clang:[['pan'],.85],bwong:[['twang'],1],jet:[['jet'],.75],touchdown:[['touchdown'],.8],scratch:[['scratch'],.75],ferry:[['ferry'],.75],gull:[['gull'],.9]},rec={},prev={};let hush=0;
-export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1',voice:read('basj-voice','1')==='1',get ctx(){return C},
+export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1',voice:read('basj-voice','1')==='1',get ctx(){return C},get heard(){return src&&C?.state==='running'?C.currentTime-A.t0:0},
   wake(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;try{navigator.audioSession.type='playback'}catch{}C=new K;out=C.createDynamicsCompressor();out.connect(C.destination);mus=C.createGain();mus.gain.value=0;mus.connect(out);fx=C.createGain();fx.gain.value=.9;fx.connect(out)}if(C.state!=='running'&&!document.hidden)C.resume()?.catch?.(()=>{})},
   get(u){return bufs[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).catch(e=>{delete bufs[u];throw e})},
   // the effects are small: all of them, as soon as there is sound. The songs for the ending come when the ending is near
@@ -20,7 +21,7 @@ export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1
   // a tune of its own for one part of the game: round and round until the next cue. Without a recording the old songs do the job
   async cue(n){if(n==null){A.halt();hush=1;return}if(typeof n==='number')return A.play(n);const q=OWN[n];if(!q)return OLD[n]==null?0:A.play(OLD[n]);A.wake();if(!C)return;A.halt();playing=true;A.level();for(const u of LIST)delete bufs[u];const me=++token;try{const b=await A.get(q[0]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=q[1]||0;s.loopEnd=q[2]||b.duration;s.connect(mus);s.start();src=s}catch(e){console.warn('music',e);delete bufs[q[0]];if(me===token&&OLD[n]!=null)A.play(OLD[n])}},
   halt(){token++;hush=A.low=0;playing=false;try{src?.stop()}catch{}src=null},
-  level(duck){if(duck!=null)A.duck=duck;if(C)mus.gain.setTargetAtTime(A.music?(A.talk?.07:A.duck?.15:A.low?.14:.32):0,C.currentTime,.25)},
+  level(duck){if(duck!=null)A.duck=duck;if(C)mus.gain.setTargetAtTime(A.music?(A.talk?.07:A.duck?.15:A.low?.23:.32):0,C.currentTime,.25)},
   toggle(k){A[k]=!A[k];save('basj-'+k,A[k]?1:0);A.wake();if(k==='music'){A.level();if(A.music&&!playing&&!hush){if(A.want)A.play();else if(A.low)A.menu()}}return A[k]},
   hit(n){if(!A.sfx||!C||C.state!=='running')return;const r=REC[n],l=r&&r[0].filter(k=>rec[k]&&(k!==prev[n]||r[0].length<2));if(l?.length){const k=l[Math.random()*l.length|0],s=C.createBufferSource(),v=C.createGain();prev[n]=k;s.buffer=rec[k];v.gain.value=r[1];s.connect(v);v.connect(fx);s.start();return}(FX[n]||(()=>{}))(C.currentTime)}};
 // a tone that slides from f0 to f1, and a burst of filtered noise
