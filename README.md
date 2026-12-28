@@ -29,10 +29,11 @@ The game is plain JavaScript with [three.js](https://threejs.org), with no build
 ## What is not in here
 
 - **Two songs from the movie:** `game/au/jam.mp3` (the Space Jam song) and `game/au/heroes.mp3` ("Heroes"). They are commercial recordings. Without them the game runs the same, but it is quiet between the sound effects until the fight.
+- **The voices.** On the website everyone talks out loud. Those recordings (`game/vo/`) are not shared here, so this copy has speech bubbles only.
 - **The movie and the trailer.** They are on YouTube, linked from the website.
 - **The original art, photos and recordings** that the game was made from, and anything that isn't on the website yet.
 
-The full copy of everything is in the project's own storage. The website is built from there, not from this repo, so changing something here does not change the site. Don't run `site-tools/build.sh` on this copy: the site would lose its two songs.
+The full copy of everything is in the project's own storage. The website is built from there, not from this repo, so changing something here does not change the site. Don't run `site-tools/build.sh` on this copy: the site would lose its two songs and the voices.
 
 ## Rights
 

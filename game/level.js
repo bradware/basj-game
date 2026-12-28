@@ -1,11 +1,20 @@
 // Where everything stands (metres from the start), and what gets said. Lines come from the approved scripts unless marked new.
 export const END=72;
 // the recorded voices: 0 is off, 1 plays the recordings in vo/ (made by voicepack.py). Stays 0 until the voices and the lines are approved
-export const VOICES=0;
-// 1 only in the private version: a button on the start screen that goes straight to the last fight, and one that changes when Ryan talks out loud. Must be 0 on the website
+export const VOICES=1;
+// 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;
+// shown on the start screen while PREVIEW is 1, to tell one test version from the next
+export const BUILT='Dec 27, 7:26 PM';
 // when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
-export const RYAN_TALKS=0;
+export const RYAN_TALKS=2;
+// 0: Brad has no voice, only a few bubbles where a joke needs his line. 1: his recordings play
+export const BRAD_TALKS=0;
+// how long a line stays, in seconds. s is the text, o its notes, at and vo when his recording started and how long it is, next the line after it.
+// Scenes play like a video: the next line comes as soon as this one is said, or read. Things to look at get a moment, and so does a line that starts with a pause
+export const beat=(s,o={},at=0,vo=0,next='',spoken=0)=>{const two=typeof s!=='string',tx=two?s[1]:s||'',see=o.g||o.do||o.look,n=typeof next==='string'?next:next?.[0]||'',gap=.08+(n[0]==='…'?.4:0);
+  if(!tx)return o.t||1;if(vo)return Math.max(at+vo+gap+(o.jig?.75:0),two?tx.length/22+.8:0,see?Math.min(o.t||0,2.2):0);
+  /* between two spoken lines, one without a recording is only glanced at */const read=spoken?Math.max(1.05,tx.length/24+.55):Math.max(1.05,tx.length/21+.8);return(see?Math.max(read,(o.t||0)*.8):Math.min(o.t||9,read))+gap-.08};
 // the three versions of him
 export const BRADS={26:{name:'2026 Brad',say:'Brad',f:'brad'},27:{name:'2027 Brad',say:'Brad',f:'brad27',wide:1.15},28:{name:'2028 Big Sexy',say:'Big Sexy',f:'brad28'}};
 // the order he meets them. go: what he does once you've checked in
@@ -22,13 +31,15 @@ export const LEVEL={
 export const TALK={
   // one line to send you off, then his joke while you are already walking. Rei answers it later
   vid:[['v','Go say hey to everybody. Act natural.',{t:1.9}],['v','What’s the difference between Mexicans and Puerto Ricans?',{t:2.4}],['b','I don’t know.',{t:1.1}],['v','Me either.',{t:1.8}]],
-  ant:[['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],['v','Same flag.',{t:2.2}],['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four AM playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
+  ant:[['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four AM playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
   lac:[['o','Just ran a marathon, mate. Forty-two fucking kilometres.',{t:3.2}],['b','How was it?',{t:1.6}],['o','Horrible. My legs are still cooked.',{t:2.8}],['o','Anyway. Avengers: Doomsday. You, me, large popcorn.',{t:3.2}],['b','Or we could go to Soho tomorrow.',{t:2.4}],['o','Last time you trapped me. Four hours. I was holding your bags, cunt.',{t:3.8}],['b','You really helped, though.',{t:2}],['o','Someone had to. You need trousers, dude.',{t:3.2}],['o','And yeah, alright. Everybody looks at the package.'],['b','I wasn’t looking.',{t:1.9}],['o','The box, dickhead.',{t:2.6,g:'box'}],['o','…Eyes up here, Brad.',{t:2.6}]],
   rei:[['o',['Hoy, Giancarlo Stanton. Punto.','Today, Giancarlo Stanton. Period.'],{t:2.8}],['v','He doesn’t look Mexican.'],['o','I’m from Puerto Rico.',{t:2.4}],['v','Finally. So what’s the difference?'],['o','About two thousand miles, bro.',{t:2.8}],['o',['Juan Pa ha estado preguntando por ti, bro.','“Juan Pa” has been asking about you, bro.']],['o',['Pero ustedes dos juntos en un mismo cuarto son demasiado poderosos.','But y’all are too powerful together in one room.']],['o',['Tengo que mantenerte lejos de mis amigos puertorriqueños.','I have to gatekeep you from my Puerto Rican friends.']],['o',['La última vez cantaste Bad Bunny tres horas.','Last time you sang Bad Bunny for three hours.'],{t:3}],['o',['Una sola canción.','One song.'],{t:2.2}],['o',['Este año casi lo teníamos, mano. Casi.','We almost had it this year, man. Almost.'],{t:3}],['o',['Pero Stanton va a volver. Más grueso que nunca.','But Stanton will be back. Thicker than ever.'],{t:3.2}],['b','You know this is softball, right?'],['o',['…¿No es fútbol?','…It’s not soccer?'],{t:2.4}],['o','Still, second best day of my life. First is TKE Polar Beach Party, 2012.'],['o',['Brutal, mano. Brutal.','Amazing, man. Amazing.'],{t:2.4}]],
   ban:[['b','Can you play us something?'],['o','Happy or sad?'],['v','Can we get a shot of the shoes?'],['o','Yeah bro, the lemon pepper steppers.',{g:'shoes',t:3}],['o','You mind taking yours off? I live here.',{do:'socks',t:2.8}],['o','Third tree past the boathouse. The one that hums.'],['o','There were four of us in the band.',{t:2.8}],['b','What happened to them?'],['o','…Happy or sad, bro?',{t:2.8}]],
   dou:[['o','Hang on. The hair’s doing something today.',{do:'hair',t:3}],['o','I’ve got a whole evening look, too. Turtleneck. Wanna see?',{do:'hair',t:3.6,tease:'Two people asked for my number in that. One was my dentist.'}],['b','I thought you were bringing a six-pack.'],['o','I did.',{g:'absB',t:3}],['o','Runs in the family. Me and my brothers, we all played college baseball.'],['b','You played college baseball?',{t:2.2}],['o','My brothers did. So, yeah.',{do:'hair',t:3.2}],['o','And we all ran the same triathlon. So it’s even.'],['o','Anyway. How are the pots and pans?'],['o','Shh. Don’t move.',{do:'bino',t:2.8}],['o','Red-tailed hawk. Female. She’s looking right at my hair.',{do:'bino',t:3.8}],['b','You brought binoculars to softball?'],['o','I brought softball to bird watching.',{t:3.2}],['o','Anyway. You’ve got one pan, Brad, and it’s got a sticker on it.'],['o','A man needs stainless. I’m taking you.']],
   tre:[['o','I just had a kid. That’s why my 3 ball was so good today.',{t:4}],['o','Father of the Year.',{t:2}],['b','You gonna teach Poppy to say “Pale Anaconda”?'],['o','Nah, same thing the Blue Team calls me.'],['o','Daddy.',{t:2.8,g:'baby'}],['o','I also started a company. What’s your token spend per month?'],['b','Is that a real snake?'],['o','That’s Human Resources.',{t:2.4}],['o','We should start one together. Ready?',{t:2.6}],['o','Uber, but you drive.',{t:2.8}],['b','That’s just driving.',{t:2.2}],['o','See? You already get it.',{t:2.6}],['o','Okay. Shared parachutes.',{t:2.4}],['b','Shared how?',{t:1.8}],['o','Two people. One parachute.',{t:2.4}],['o','I’m still working on it.',{t:2.2}],['o','My wife says I need to lose ten pounds.'],['o','But I don’t bring sand to the beach.',{t:3}],['o','Hang on. Sand, delivered to the beach.',{t:2.8}],['o','Write that down.',{t:2}]],
-  tri:[['b','Tripp! Toss me one?'],['o','Can’t. It’s my wedding day.',{t:2.2}],['o','I have to go get married now.',{t:2.4}]]};
+  tri:[['b','Yo, toss me one, Tripp!'],['o','Can’t. It’s my wedding day.',{t:2.2}],['o','I have to go get married now.',{t:2.4}]]};
+// Tripp has no recordings, and that is the joke. Only when the others can be heard; otherwise he has the lines above
+export const UNHEARD=[['b','Yo, toss me one, Tripp!'],['o','Can’t. It’s my wedding day.',{t:2.2}],['v','Why can’t I hear you?',{t:2.2}],['o','You didn’t film me enough.',{t:2.6}],['o','I left to get married.',{t:2.4}],['o','Worth it.',{t:2}]];
 // the other outfit is a bonus: the game asks you to try it, and this is what happens
 // The button is there from the first line for both of them. The line marked tease is his own offer; once you have seen the look, he says the words in tease instead.
 // bye: closing lines to leave out if he still has things to say
@@ -204,8 +215,8 @@ export const IDLE=['Are you buffering?','This is great. Do nothing. Nobody’s e
 // if you found the rings in the glove (jump by it)
 export const RINGS=[['b','They were in a glove.'],['o','My rings! Okay. It’s happening.',{t:2.4}],['o','I have to go get married now.',{t:2.4}]];
 // the last round: just him and the camera man, with everybody watching
-export const BOSS={open:[['v','Hold on. I’m putting this down.'],['v','Why do you keep kicking me?'],['b','You kept telling that joke.'],['v','Okay. Let’s fight.']],
-  never:[['v','Hold on. I’m putting this down.'],['v','All day I’m telling that joke and you never kicked me. Not once.'],['b','I was being polite.'],['v','That’s worse. Let’s fight.']],
+export const BOSS={open:[['v','I wanna fight you.'],['v','Why do you keep kicking me?'],['b','You kept telling that dumb joke.']],
+  never:[['v','I wanna fight you.'],['v','All day I’m telling that joke and you never kicked me. Not once.'],['b','I was being polite.'],['v','That’s worse.']],
   hurt:['Ow! That’s my filming leg!','I did karate. For a semester.','This is workplace violence!','I don’t even have insurance!'],swing:['Hyah!','I’ve seen movies!','For cinema!','Say cheese!'],
   hit:['Did anybody get that?','I got him! Somebody film this!'],
   win:[['v','…Did we get that?'],['b','You put the camera down.'],['v','Aw, man.']],
@@ -213,7 +224,7 @@ export const BOSS={open:[['v','Hold on. I’m putting this down.'],['v','Why do 
 
 // After the fight. The field, the flight, and where they land. The last one in the air is the whole flight.
 export const TRIP={
-  field:[['b','Okay. Boys trip.'],['rei',['¿De quién es el jet?','Whose jet is this?']],['b','We had orange money left over.',{t:2.6}]],
+  field:[['b','Okay. Boys trip.'],['rei',['¿De quién es el jet?','Whose jet is this?']],['b','We had some orange money left over.',{t:2.6}]],
   air:[['ban','This is your captain. I live in the park.'],['lac','Is there champagne?',{t:1.9}],['b','There’s oranges.',{t:1.8}],['dou','What’s the bird situation?',{t:2.2}],['tri','My wedding started ten minutes ago.'],['tre','Pitch. Shared parachutes.',{t:2.4}],['lac','Mate, why’s the camera guy taped to the roof?'],['v','I’M THE DRONE SHOT!',{t:2.4}],['ban','We’ve reached cruising altitude. We are now landing.',{t:3.4}]],
   isle:[['rei',['Esto es Staten Island.','This is Staten Island.'],{t:2.6}],['b','It’s an island.',{t:2}],['tre','We took a private jet. From Brooklyn.',{t:2.6}],['b','There was traffic on the bridge.',{t:2.4}],['dou','Gull.',{t:1.9}],['lac','I STARTED here this morning! I ran AWAY from here!'],['ant','My cousin lives here. Nobody tell my cousin.'],['v','Can we land again? I had the lens cap on.'],['b','The ferry home is free.',{t:2.4}]]};
 // Small sad things to do on the way: where, the button, what it does. The last one is the end of it. Then: hangs his head, a special effect, how often Watch it presses the button, and whose it is.
@@ -221,8 +232,8 @@ export const SPOTS=[
   [4.6,'Stretch',['You pulled something.','You pulled the other one.'],1],
   // Anthony and his pint: two goes at it, and he is out by half a letter both times
   [10.9,'Split the G',[
-    [['o','Watch this. I’m gonna split the G.',{do:'pint'}],['o','',{do:'sip',t:3.5}],['o','Split it.',{do:'show',t:2}],['b','That’s the top of the G.',{g:'gee',t:2.6}],['b','',{g:'gee',t:3.4}],['o','Twelve? Out of ten?',{do:'show',t:2.8}]],
-    [['o','Again. Watch.',{do:'pint',t:2}],['o','',{do:'sip',t:3.5}],['b','That’s the bottom of the G.',{g:'gee',n:2,t:2.6}],['b','',{g:'gee',n:2,t:3.4}],['o','One on top, one on the bottom. That’s a split.',{do:'show',t:3.8}]]],0,0,1,'ant'],
+    [['o','Watch this. I’m gonna split the G.',{do:'pint'}],['o','',{do:'sip',t:3.5}],['o','Split it.',{do:'show',t:2}],['b','That’s the top of the G.',{g:'gee',t:2.6}],['b','',{g:'gee',t:1.8}],['o','Twelve? Out of ten?',{do:'show',t:2.8}]],
+    [['o','Again. Watch.',{do:'pint',t:2}],['o','',{do:'sip',t:3.5}],['b','That’s the bottom of the G.',{g:'gee',n:2,t:2.6}],['b','',{g:'gee',n:2,t:1.8}],['o','One on top, one on the bottom. That’s a split.',{do:'show',t:3.8}]]],0,0,1,'ant'],
   [43.8,'Check the mail',['A letter for you: “Keens Steakhouse. Tonight, 7 PM. Your table is confirmed.”','“P.S. Ryan is not on the reservation.”'],0,0,1],
   [61.6,'Feel something',['Nothing happened.','Something happened. It was hunger.'],1]];
 // when he goes down

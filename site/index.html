@@ -11,34 +11,43 @@
 <meta property="og:description" content="Play the game or watch the movie.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bigapplesportsjam.com/">
-<meta property="og:image" content="https://bigapplesportsjam.com/art/share-v6.jpg">
+<meta property="og:site_name" content="Big Apple Sports Jam">
+<meta property="og:image" content="https://bigapplesportsjam.com/art/share-home-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Big Apple Sports Jam logo next to Brad and the boys">
+<link rel="canonical" href="https://bigapplesportsjam.com/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="art/basj-icon.png">
+<link rel="icon" href="/favicon.ico?2" sizes="48x48">
+<link rel="icon" type="image/png" href="/art/icon-tab-2.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/art/icon-touch-2.png">
 <style>
 @font-face{font-family:'Barlow Condensed';font-weight:800;font-style:italic;font-display:swap;src:url(art/bc.woff2) format('woff2')}
 :root{--navy:#143f94;--cream:#fdf6e8;--ink:#221619;--orange:#f6a13a;--cut:7vw;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--navy);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--navy);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent}
 header{position:relative;z-index:3;display:grid;place-items:center;background:var(--navy);border-bottom:5px solid var(--ink);padding:max(1.6vh,10px,env(safe-area-inset-top)) 16px max(1.6vh,10px)}
 h1{margin:0;line-height:0}h1 img{height:clamp(84px,19vh,190px);width:auto;max-width:82vw}
+footer{position:relative;z-index:3;background:var(--navy);border-top:4px solid var(--ink);color:#dfe9ff;text-align:center;font:italic 800 clamp(14px,1.2vw,18px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:.03em;white-space:nowrap;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+footer img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin:-6px 8px -4px 0}@media (max-width:389px){footer{font-size:3.6vw}footer img{margin-right:5px}}
+footer a{color:#fff;text-underline-offset:.18em;padding:6px 0}footer a:hover{color:var(--orange)}footer a:focus-visible{outline:2px solid #fff;outline-offset:0;border-radius:4px}
 nav{position:relative;min-height:0;background:var(--ink)}
 .game,.movie{position:absolute;top:0;bottom:0;width:calc(50% + var(--cut)/2);overflow:hidden;color:inherit;text-decoration:none}
 .game{left:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);background:#7db4ee url(art/field.webp) 50% 60%/cover}
 .movie{right:0;clip-path:polygon(calc(var(--cut) + 6px) 0,100% 0,100% 100%,6px 100%);background:radial-gradient(circle at 55% 45%,#3f7be0,#1f55bd 60%,#184aa8)}
 .who{position:absolute;bottom:0;height:min(94%,44vw);left:50%;transform:translateX(-50%);transform-origin:50% 100%;transition:transform .25s cubic-bezier(.2,.9,.3,1)}
 .game .who{left:47.5%;height:auto;width:min(97%,calc((100vh - 190px)*1.3))}.movie .who{left:53%}
-b{position:absolute;z-index:2;left:50%;bottom:calc(max(2vh,10px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);white-space:nowrap;font:italic 800 clamp(34px,5vw,76px)/1 'Barlow Condensed',Impact,sans-serif;padding:.2em .62em .28em;background:var(--orange);border:4px solid var(--ink);border-radius:.28em;box-shadow:0 .12em 0 var(--ink);transition:transform .15s,box-shadow .15s,background-color .2s}
-.game b{left:45%;bottom:max(2vh,12px,env(safe-area-inset-bottom))}.movie b{left:54%;background:var(--cream)}
-.trailer{transition:background-color .2s;position:absolute;z-index:3;left:calc(75% + 1vw);bottom:max(2vh,10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;place-items:center;min-height:44px;padding:0 1em .1em;white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:.4em;font:italic 800 clamp(20px,1.7vw,26px)/1 'Barlow Condensed',Impact,sans-serif}
-.trailer:focus-visible{outline:4px solid #fff;outline-offset:3px}
+b{position:absolute;z-index:2;left:50%;bottom:calc(max(2vh,10px) + 62px);transform:translateX(-50%);white-space:nowrap;font:italic 800 clamp(34px,5vw,76px)/1 'Barlow Condensed',Impact,sans-serif;padding:.2em .62em .28em;background:var(--orange);border:4px solid var(--ink);border-radius:.28em;box-shadow:0 .12em 0 var(--ink);transition:transform .15s,box-shadow .15s,background-color .2s}
+.game b{left:45%;bottom:max(2vh,12px)}.movie b{left:54%;background:var(--cream)}
+.trailer{transition:background-color .2s;position:absolute;z-index:3;left:calc(75% + 1vw);bottom:max(2vh,10px);transform:translateX(-50%);display:grid;place-items:center;min-height:44px;padding:0 1em .1em;white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:.4em;font:italic 800 clamp(20px,1.7vw,26px)/1 'Barlow Condensed',Impact,sans-serif}
 .view{position:absolute;inset:6% 7% 6% calc(var(--cut) + 7%);pointer-events:none;--l:4px solid #fffc}
 .view i{position:absolute;width:44px;height:34px}
 .view i:nth-child(1){left:0;top:0;border-left:var(--l);border-top:var(--l)}.view i:nth-child(2){right:0;top:0;border-right:var(--l);border-top:var(--l)}
 .view i:nth-child(3){left:0;bottom:0;border-left:var(--l);border-bottom:var(--l)}.view i:nth-child(4){right:0;bottom:0;border-right:var(--l);border-bottom:var(--l)}
 .view span{position:absolute;right:16px;top:14px;color:#fff;font:italic 800 clamp(18px,1.9vw,28px)/1 'Barlow Condensed',Impact,sans-serif}
 .view span:before{content:'';display:inline-block;width:.62em;height:.62em;margin-right:.35em;border-radius:50%;background:#f0412e}
-a:focus-visible{outline:0}a:focus-visible b{outline:5px solid #fff;outline-offset:4px}
+a:focus-visible{outline:0}a:focus-visible b,.trailer:focus-visible{background:var(--orange);outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 11px #103074;transform:translateX(-50%) scale(1.05);transition-duration:.12s}a:focus-visible .who{transform:translateX(-50%) scale(1.04)}
 @media (hover:hover){.movie:hover b,.trailer:hover{background:var(--orange)}a:hover .who{transform:translateX(-50%) scale(1.04)}a:hover b{transform:translate(-50%,-3px);box-shadow:0 calc(.12em + 3px) 0 var(--ink)}}
 .movie:active b,.movie.on b,.trailer:active,.trailer.on{background:var(--orange);transition-duration:0s}
 a:active b{transform:translate(-50%,.08em);box-shadow:0 .04em 0 var(--ink)}
@@ -51,7 +60,7 @@ a:active b{transform:translate(-50%,.08em);box-shadow:0 .04em 0 var(--ink)}
 b{font-size:clamp(34px,10vw,64px)}.game b{left:50%;bottom:calc(var(--cut) + 2vh)}.movie b{left:50%}
 .view{inset:calc(var(--cut) + 4%) 5% 5% 5%}
 }
-@media (max-height:460px){.game b{bottom:max(8px,env(safe-area-inset-bottom))!important}.game .who{width:min(97%,calc((100vh - 84px)*1.3))}h1 img{height:56px}b{font-size:30px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 52px)}.trailer{bottom:max(6px,env(safe-area-inset-bottom))}}
+@media (max-height:460px){.game b{bottom:max(8px)!important}.game .who{width:min(97%,calc((100vh - 84px)*1.3))}h1 img{height:56px}b{font-size:30px;bottom:calc(max(6px) + 52px)}.trailer{bottom:max(6px)}}
 @media (prefers-reduced-motion:reduce){.who,b{transition:none}}
 </style>
 </head>
@@ -62,9 +71,19 @@ b{font-size:clamp(34px,10vw,64px)}.game b{left:50%;bottom:calc(var(--cut) + 2vh)
 <a class="movie" href="/movie" target="_blank" rel="noopener"><span class="view"><i></i><i></i><i></i><i></i><span>REC</span></span><img class="who" src="art/vid.webp" alt=""><b>Watch the movie</b></a>
 <a class="trailer" href="/trailer" target="_blank" rel="noopener">Watch the trailer</a>
 </nav>
+<footer><img src="art/ebs-bowl.webp" width="28" height="28" alt="">© 2026 <a href="https://elderlyboy.com" target="_blank" rel="noopener">Elderly Boy</a>. Not many rights reserved.</footer>
 <script>
 // a tap on a phone is too short to see, so the pressed button stays orange for a moment
 for(const a of document.querySelectorAll(".movie,.trailer"))a.addEventListener("pointerdown",()=>{a.classList.add("on");setTimeout(()=>a.classList.remove("on"),350)});
+// arrow keys move between the buttons, Enter opens one (that part is the browser's own)
+const [G,M,T]=[".game",".movie",".trailer"].map(q=>document.querySelector(q)),tall=matchMedia("(max-aspect-ratio:1/1)");
+addEventListener("keydown",e=>{const d={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(d===undefined||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+e.preventDefault();const at=[G,M,T].indexOf(document.activeElement);
+// left, right, up, down from each button; stacked on a tall window, side by side otherwise
+const to=at<0?G:(tall.matches?[[0,M,0,M],[G,T,G,T],[M,0,M,0]]:[[0,M,0,0],[G,0,0,T],[G,0,M,0]])[at][d];if(to)to.focus()});
+// Space opens it too, and moving the mouse or tapping takes the highlight away
+addEventListener("keydown",e=>{const a=document.activeElement;if(e.key===" "&&[G,M,T].includes(a)){e.preventDefault();if(!e.repeat)a.click()}});
+for(const t of ["pointermove","pointerdown"])addEventListener(t,e=>{const a=document.activeElement;if([G,M,T].includes(a)&&(t==="pointerdown"||e.movementX||e.movementY))a.blur()});
 </script>
 </body>
 </html>

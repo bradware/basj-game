@@ -1,21 +1,21 @@
 // The park behind Brad: ads on the fence, far apart, and one small thing at a time in the distance, with quiet in between.
 // Nothing in here can be bumped into. Few, far back and calm. The bar is DOUG, CALL YOUR BROTHERS and the giraffe.
-import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';
+import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {OWN} from './own-sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,{sin,cos,abs,max,PI}=Math;
 //             picture, x, width. Never two on the screen
-const BANNERS=[['booty',6.72,1.9],['gas',22.95,1.82],['biz',28.75,1.6],['oops',38.95,1.9],['keens',50.75,1.96],['chutes',57.2,1.8],['enron',69.45,1.9]];
+const BANNERS=[['booty',6.72,1.9],['baldn',12.85,1.2],['gas',22.95,1.82],['biz',28.75,1.6],['keens',38.95,1.96],['oops',50.75,1.9],['chutes',57.2,1.8],['enron',69.45,1.9]];
 // where the goose turns up next, always a little closer
 const GOOSE=[[2.6,-15],[14.4,-12],[25.6,-10],[47.6,-6.4],[57.55,-4.6],[70.55,-1.95],[78.0,-1.75]];
 const QUIET=6;// seconds of nothing between two things. Watch it stops for each of them, so there it can be shorter
 export function makeAds(X){
-  const{scene,ads,eggs,crew,tall}=X;for(const t of[ads,eggs]){t.anisotropy=8}
-  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const s=SHEET.ads[2][name]?'ads':'eggs',[W,H,P]=SHEET[s],[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:s==='ads'?ads:eggs,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
+  const{scene,ads,eggs,own,crew,tall}=X;for(const t of[ads,eggs,own])t.anisotropy=8;const SH=[[SHEET.ads,ads],[SHEET.eggs,eggs],[OWN,own]];
+  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const[[W,H,P],map]=SH.find(q=>q[0][2][name]),[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
   // tied to the fence, between its posts and the benches in front
   for(const[n,x,w]of BANNERS){const m=pic(n,w,{x,z:-2.965,o:2.1,c:0xe9e1d8});m.position.y=1.36-m.h}
-  // Val. He doesn't move
-  pic('val',.80,{x:12.95,y:-.02,z:-2.3,o:2.45,c:0xf0e8e6});
   // the mailbox by Banjo Guy's tree
   pic('mailbox',.66,{x:43.56,z:-2.35,o:2.42});
+  // a little juniper that somebody left on the empty bench
+  pic('bonsai',.60,{x:46.86,y:.425,z:-2.44,o:2.43,c:0xf0e8de});
   let vote=0,t=0,cx=0,vx=0,lx=null,cur=null,qi=0;const hw=z=>(tall()?1.95:3.3)*((9.4-z)/9.4)*(tall()?1:X.aspect()/1.78)+.9,off=(...l)=>{for(const m of l)m.visible=false};
 
   // ---- the plane
@@ -73,28 +73,36 @@ export function makeAds(X){
   // ---- a fin. It's a lawn
   const fz=far,fin_=pic('fin',1.55,{z:fz,o:1.071}),wk=pic('wake',2.9,{z:fz,o:1.072,ax:.24,c:0xf4f7dc});off(fin_,wk);
   const shark=()=>{let x=cx-hw(fz)-1,q=0;return{step(dt){q+=dt;const X0=hw(fz),a=q<9?1-E(5.2,6.0,q):E(9.6,10.2,q),v=q<6?X0*.22+.2:q<9.6?.5:X0*.42;x+=(v+Math.max(0,vx)*.6)*dt;const s=sin(q*2.3);fin_.visible=wk.visible=a>.02;fin_.position.set(x,UP-.05,fz);fin_.scale.set(1,Math.max(.02,a)*(1+s*.03),1);fin_.rotation.z=-.05+s*.04;wk.position.set(x+.62,UP-.08,fz);wk.scale.set(-1-.08*sin(q*5),Math.max(.05,a)*(1+.12*sin(q*9)),1);return x<cx+X0+2.2&&q<40},end(){off(fin_,wk)}}};
-  const F=folk({pic,scene},far,UP),{short,bald}=F;
+  // ---- the screen by the bleachers. Mostly off; now and then it shows who made this
+  const JX=36.4,JW=5.6,JK=JW/640,JY=UP-.18-13*JK,jumbo=pic('jumbo',JW,{x:JX,y:JY,z:far,o:-12,c:0xf2ebe4}),scr=['day','night'].map((n,i)=>{const m=pic(n,571*JK,{x:JX+(35.1+285.5-320)*JK,y:JY+(597-386.1)*JK,z:far,o:-11.9+i*.1});m.visible=false;return m});let jq=0,jw=2.5;
+  const CUT=1.75,LAST=4.5,screen=(dt,free)=>{const near=abs(cx-JX)<hw(far)-2.6;
+    if(!jq){jw-=dt;if(free&&near&&jw<0){jq=.001;tally('screen')}return}
+    jq+=dt;const q=jq,on=E(0,.35,q)*(1-E(LAST-.35,LAST,q)),fl=q<CUT?0:q<CUT+.09?1:q<CUT+.17?0:q<CUT+.24?1:q<CUT+.36?.15:1;scr[0].material.opacity=on*(q<.22&&q>.13?.35:1);scr[1].material.opacity=on*fl;
+    for(const m of scr)m.visible=q<LAST&&m.material.opacity>.01;if(q>=LAST){jq=0;jw=12;rest=max(rest,2.5)}};
+  const F=folk({pic,scene},far,UP),{short,bald}=F,JD=X.judge;
   // all of them behind the scoreboard and the backstops
   for(const o of[crewD,roo,fin_,wk,uf,be,pg,...F.all])o.traverse(m=>{if(m.isMesh)m.renderOrder-=10.6});
   // ---- from where, and what
   // each has its place on the walk; if you're long past it, it doesn't come. Doug's plane always comes. Two in one place take turns: the one you have seen least
-  const ACT={ufo,oranges:plane(7),kanga,giraffe,doug:plane(3),dogs,shark,short:()=>short(()=>cx,hw(far)),bald:()=>bald(()=>cx,hw(far))},NAMES=Object.keys(ACT);
+  const ACT={ufo,oranges:plane(7),kanga,giraffe,doug:plane(3),dogs,shark,short:()=>short(()=>cx,hw(far)),bald:()=>bald(()=>cx,hw(far)),judge:()=>{JD.go();return{get bye(){return 0},step:()=>JD.busy,end(){}}}},NAMES=Object.keys(ACT);
   // how long until the joke has landed
-  const LONG={ufo:10.4,oranges:9.5,kanga:7.5,giraffe:8,doug:9.5,dogs:13,shark:9,short:8.4,bald:12.4};
-  const Q=[[1,'ufo'],[11.6,'oranges'],[18.3,'kanga'],[30.6,'bald','giraffe'],[43.4,'doug'],[51.4,'dogs'],[60.6,'short','shark']],DOUG=4;let rest=4,went=0,now='';const done=Q.map(()=>0),due=()=>{if(!done[DOUG]&&cx>Q[DOUG][0])return DOUG;for(let i=Q.length;i--;)if(!done[i]&&cx>Q[i][0]&&cx<Q[i][0]+8)return i;return-1};
-  let mem={};try{mem=JSON.parse(localStorage.getItem('basj-park'))||{}}catch{}const pick=l=>{const n=l.reduce((a,b)=>(mem[b]||0)<(mem[a]||0)?b:a);mem[n]=(mem[n]||0)+1;try{localStorage.setItem('basj-park',JSON.stringify(mem))}catch{}return n};
+  const LONG={ufo:10.4,oranges:9.5,kanga:7.5,giraffe:8,doug:9.5,dogs:13,shark:9,short:8.4,bald:12.4,judge:4.2};
+  const Q=[[1,'ufo'],[11.6,'oranges','kanga'],[23.0,'judge'],[30.6,'bald','giraffe'],[43.4,'doug'],[51.4,'dogs'],[60.6,'short','shark']],DOUG=4,JUDGE=2,FIELD=3;let rest=4,went=0,now='';const done=Q.map(()=>0),due=()=>{if(!done[DOUG]&&cx>Q[DOUG][0])return DOUG;for(let i=Q.length;i--;)if(!done[i]&&cx>Q[i][0]&&cx<Q[i][0]+8)return i;return-1};
+  let mem={};try{mem=JSON.parse(localStorage.getItem('basj-park'))||{}}catch{}const pick=l=>{const n=l.reduce((a,b)=>(mem[b]||0)<(mem[a]||0)?b:a);tally(n);return n},tally=n=>{mem[n]=(mem[n]||0)+1;if(n==='screen')shown=1;try{localStorage.setItem('basj-park',JSON.stringify(mem))}catch{}};
+  // the screen comes before whatever is out in the field there, every other game
+  let shown=0;const first=(mem.screen||0)<=(mem.bald||0)+(mem.giraffe||0),ahead=()=>first&&!shown&&cx<JX+hw(far)-2.6;
   let x0=0,old=null;const start=n=>{now=n;went=0;cur=ACT[n]();x0=cx};
   // ---- the goose only moves when nobody is looking
   const goose=pic('goose',.74,{x:GOOSE[0][0],z:GOOSE[0][1],o:1.15});let gk=0;
-  return{pic,get voted(){return vote},vote(){vote=1},goose,fly,things:[crewD,roo,fin_,uf,pg,gi,fly,...F.all],get room(){return now==='short'?9.4:5.2},get left(){return cur&&(abs(cx-x0)<8||/oran|kan|dou|dog|sha/.test(now))?LONG[now]-went:0},get state(){return{done,gk,seen,qi,on:!!cur,rest,now,went}},run(i){for(const c of[cur,old])c?.end();cur=old=null;start(NAMES[i]??i)},
+  return{pic,man:F.man,walk:F.walk,jumbo,screen:scr,get showing(){return jq},show(){jq=.001},get voted(){return vote},vote(){vote=1},goose,fly,things:[crewD,roo,fin_,uf,pg,gi,fly,...F.all],get room(){return now==='short'?9.4:now==='judge'?4.6:5.2},get left(){return cur&&(abs(cx-x0)<8||/oran|kan|dou|dog|sha|jud/.test(now))?LONG[now]-went:0},get state(){return{done,gk,seen,qi,on:!!cur,rest,now,went}},run(i){for(const c of[cur,old])c?.end();cur=old=null;start(NAMES[i]??i)},
     step(dt,b,cx_,cam,on,fin,hold,auto){t+=dt;cx=cx_;vx=lx==null?0:(cx-lx)/dt;lx=cx;const T_=tall();
-      if(fin){for(const c of[cur,old])c?.end();cur=old=null}
+      if(fin){for(const c of[cur,old])c?.end();cur=old=null;for(const m of scr)m.visible=false;jq=0}
       else if(!hold){// during a close-up talk the park waits
         // the last one is still on its way out
         if(old&&!old.step(dt*1.7)){old.end();old=null}
-        const i=on?due():-1;if(on)rest-=dt;if(i>=0&&(auto||i===DOUG))rest=Math.min(rest,.4);
-        if(cur){went+=dt;if(!cur.step(dt*(i===DOUG||abs(cx-x0)>9&&went>LONG[now]?3:1))){cur.end();cur=null;rest=QUIET}}
-        if(i>=0&&(cur?(auto||i===DOUG)&&went>LONG[now]+.3&&!old:rest<0)){if(cur)old=cur;done[i]=1;qi=i+1;start(pick(Q[i].slice(1)))}}
+        const i=on?due():-1;if(on&&!jq)rest-=dt;screen(dt,on&&!old&&(!cur||cur.bye&&ahead())&&(i<0||rest>1||i===FIELD&&ahead()));if(i>=0&&(auto||i===DOUG||i===JUDGE))rest=Math.min(rest,.4);
+        if(cur){went+=dt;if(!cur.step(dt*(i===DOUG||abs(cx-x0)>9&&went>LONG[now]&&now!=='judge'?3:1))){cur.end();cur=null;rest=QUIET}}
+        if(i>=0&&(!jq||i===DOUG)&&!(i===FIELD&&ahead())&&(cur?((auto||i===DOUG||cur.bye)&&went>LONG[now]+.3||i===JUDGE)&&!old:rest<0)){if(cur)old=cur;done[i]=1;qi=i+1;start(pick(Q[i].slice(1)))}}
       const D=9.4-goose.position.z,half=(T_?1.95:3.3)*(D/9.4)*(T_?1:cam.aspect/1.78)+.9;if(abs(goose.position.x-cx)>half){const n=GOOSE.findIndex(([x])=>x>cx+half*.98+1.2);const k=fin?GOOSE.length-1:n<0?GOOSE.length-2:Math.min(n,GOOSE.length-2);if(k!==gk&&abs(GOOSE[k][0]-cx)>half*.9){gk=k;goose.position.x=GOOSE[k][0];goose.position.z=GOOSE[k][1];goose.renderOrder=GOOSE[k][1]>-3?9:1.3+GOOSE[k][1]*.01}}
       goose.scale.x=b.x<goose.position.x?-1:1;goose.scale.y=1+sin(t*2.1)*.006;
       }}}

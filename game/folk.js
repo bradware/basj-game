@@ -7,13 +7,13 @@ const J={// each piece: size, then where its joint is
   l:{side:['lside',140,250,58,222],front:['lfront',180,250,90,222],head:['lhead',120,130,46,108],headf:['lheadf',130,130,65,108],up:['lup',60,110,30,20],fore:['lfore',60,120,30,14],glove:['lfore',60,120,30,14],thigh:['lthigh',70,140,35,20],shin:['lshin',100,150,35,16],neck:[186,190],sh:[176,170,54],arm:74}};
 const TH=98,SH=122;
 export function folk(X,far,UP){const{pic,scene}=X,G=(...c)=>{const g=new T.Group;for(const o of c)g.add(o);return g},bit=([n,W,H,x,y],o)=>pic(n,W*K,{o,ax:x/W,ay:1-y/H,c:0xf3ebe4});
-  const man=(p,o)=>{const D=J[p],limb=(a,b,l,o)=>{const k=G(bit(b,o)),h=G(bit(a,o+.0004),k);k.position.y=-l*K;h.k=k;return h},root=G();
-    const make=f=>{const g=G(),t=G(),lg=[o+.001,o+.003].map(q=>limb(D.thigh,D.shin,TH,q)),ar=f?[limb(D.up,D.glove,D.arm,o+.0062),limb(D.up,D.fore,D.arm,o+.0072)]:[limb(D.up,D.glove,D.arm,o),limb(D.up,D.fore,D.arm,o+.0072)],hd=G(bit(f?D.headf:D.head,o+.0045)),mir=(x,m)=>{const q=G(x);q.scale.x=m;return q};
+  const man=(p,o,sc=1)=>{const D=J[p],limb=(a,b,l,o)=>{const k=G(bit(b,o)),h=G(bit(a,o+.0004),k);k.position.y=-l*K;h.k=k;return h},root=G();
+    const make=f=>{const g=G(),t=G(),lg=[o+.001,o+.003].map(q=>limb(D.thigh,D.shin,TH,q)),ar=f?[limb(D.up,D.glove,D.arm,o+.0062),limb(D.up,D.fore,D.arm,o+.0072)]:[limb(D.up,D.glove,D.arm,o),limb(D.up,D.fore,D.arm,o+.0072)],hd=G(bit(f>1?D.headb:f?D.headf:D.head,f>1?o+.0055:o+.0045)),mir=(x,m)=>{const q=G(x);q.scale.x=m;return q};
       if(f){const l=mir(lg[0],-1),a=mir(ar[0],-1);l.position.x=-20*K;lg[1].position.x=20*K;a.position.set(-D.sh[2]*K,D.sh[1]*K,0);ar[1].position.set(D.sh[2]*K,D.sh[1]*K,0);g.add(l,lg[1]);t.add(a,ar[1])}else{g.add(...lg);t.add(...ar);for(const a of ar)a.position.set(0,D.sh[0]*K,0)}
-      hd.position.set(f?0:10*K,D.neck[f?1:0]*K,0);t.add(hd,bit(f?D.front:D.side,o+.005));g.add(t);root.add(g);return{g,t,hd,lg,ar}};
-    const S=make(0),F=make(1);scene.add(root);root.position.z=far;root.visible=false;
+      hd.position.set(f?0:10*K,D.neck[f?1:0]*K,0);t.add(hd,bit(f>1?D.back:f?D.front:D.side,o+.005));g.add(t);root.add(g);let hs=null;if(D.back||p==='g')if(f===1){hs=G(bit(D.head,o+.0045));hs.position.copy(hd.position);hs.visible=false;t.add(hs)}return{g,t,hd,lg,ar,hs}};
+    const S=make(0),F=make(1),B=D.back?make(2):null;scene.add(root);root.position.z=far;root.visible=false;
     // q: {f front view, d which way he looks, x, up in the air, lean, head, l: [[thigh,knee],[..]], a: [[back or glove arm, elbow],[..]]}
-    root.pose=q=>{const V=q.f?F:S;S.g.visible=!q.f;F.g.visible=!!q.f;root.visible=true;const foot=q.l.map(([a,b])=>TH*cos(a)+SH*cos(a+b));root.position.set(q.x,UP+max(...foot)*K+(q.up||0),far);root.scale.x=q.d||1;V.t.rotation.z=q.lean||0;V.hd.rotation.z=(q.head||0)-(q.lean||0)*.55;q.l.forEach(([a,b],i)=>{V.lg[i].rotation.z=a;V.lg[i].k.rotation.z=b});q.a.forEach(([a,b],i)=>{V.ar[i].rotation.z=a-(q.lean||0)*(q.f&&!i?-1:1);V.ar[i].k.rotation.z=b})};
+    root.pose=q=>{const V=q.f>1?B:q.f?F:S;S.g.visible=!q.f;F.g.visible=q.f===1;if(B)B.g.visible=q.f===2;root.visible=true;const foot=q.l.map(([a,b])=>TH*cos(a)+SH*cos(a+b));root.position.set(q.x,UP+max(...foot)*K*sc+(q.up||0),far);root.scale.set((q.d||1)*sc*(q.w??1),sc,1);if(V.hs){V.hs.visible=!!q.look;V.hd.visible=!q.look;V.hs.scale.x=Math.sign(q.look||1);V.hs.rotation.z=(q.head||0)-(q.lean||0)*.55}V.t.rotation.z=q.lean||0;V.hd.rotation.z=(q.head||0)-(q.lean||0)*.55;q.l.forEach(([a,b],i)=>{V.lg[i].rotation.z=a;V.lg[i].k.rotation.z=b});q.a.forEach(([a,b],i)=>{V.ar[i].rotation.z=a-(q.lean||0)*(q.f&&!i?-1:1);V.ar[i].k.rotation.z=b})};
     // where the throwing hand is
     root.hand=()=>{const v=new T.Vector3(0,-90*K,0);(F.g.visible?F:S).ar[1].k.updateWorldMatrix(true,false);return v.applyMatrix4((F.g.visible?F:S).ar[1].k.matrixWorld)};
     return root};
@@ -50,4 +50,4 @@ export function folk(X,far,UP){const{pic,scene}=X,G=(...c)=>{const g=new T.Group
       gx-=gm*dt;gt+=dt*(gm?9:1.6);gs.position.set(gx-.12*gl,UP+(gm?abs(sin(gt))*.05:0),far);gs.rotation.z=(gm?sin(gt)*.075:0)+.10*gl;gs.scale.x=GD;
       return(x>C()-hw-1.4||gx>C()-hw-1)&&q<40},end(){L.visible=gs.visible=false}}};
   const GD=-1;
-  return{short,bald,all:[S,L,ball,gs]}}
+  return{short,bald,man,run,walk,blend,all:[S,L,ball,gs]}}

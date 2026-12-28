@@ -1,4 +1,4 @@
-import * as T from './v/three.module.js';
+import * as T from './v/three.module.js';import {later,hold,drop} from './line.js';
 import {toon,wind} from './character.js';import {M,merge,tube,cyl,ink,bench,canvasTex,rnd} from './world.js';
 // Shared scenery for the side view and the toy field: painted sky, trees, fence, ground.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+(b-a)*rnd();
@@ -6,6 +6,13 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+(b-a)*rnd();
 const again=(f,n=2)=>f().catch(e=>{if(!n)throw e;return new Promise(r=>setTimeout(r,500*(3-n))).then(()=>again(f,n-1))});
 export const json=u=>again(()=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()}));
 export const load=(u,srgb=true,rep)=>again(()=>new Promise((r,j)=>new T.TextureLoader().load(u,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;r(t)},0,()=>j(Error(u)))));
+// ---- what the first picture doesn't need comes later. Until a picture is here, a small soft copy of it stands in, the same size in the park
+let PK=null,run=0,gpu=null,turn=Promise.resolve();const still=u=>new Promise((r,j)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>j(Error(u));i.src=u});
+export const fresh=G=>{gpu=G;drop(run);hold();run={};return PK=Promise.all([json('pack.json'),again(()=>still('s/soft.webp'))]).then(([p,i])=>({...p,i}))},wh=t=>t.userData.wh||[t.image.width,t.image.height],job=(k,f)=>later(k,f,run).catch(()=>{});
+// one picture goes to the graphics card at a time, with a breath in between
+const put=(t,i,of)=>turn=turn.then(()=>new Promise(r=>setTimeout(r,20))).then(()=>{if(of!==run)return;t.dispose();t.image=i;t.needsUpdate=true;gpu.initTexture(t)}).catch(()=>{});
+export const soon=async(u,k,like)=>{const P=await PK,q=P.soft[u],of=run;let c=like?.image;if(!c){c=document.createElement('canvas');c.width=q[2];c.height=q[3];c.getContext('2d').drawImage(P.i,q[0],q[1],q[2],q[3],0,0,q[2],q[3])}
+  const t=new T.Texture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(q)t.userData.wh=[q[4],q[5]];t.needsUpdate=true;later(k,async()=>{const i=await again(()=>still(u));await i.decode?.().catch(()=>{});await put(t,i,of)},of).catch(e=>console.warn('picture',e));return t};
 export function lights(scene,span=10){const sun=new T.DirectionalLight(0xffe9cc,2.75),hemi=new T.HemisphereLight(0xe2e6ff,0xd8b498,1.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:1,far:60});sun.shadow.normalBias=.02;sun.shadow.bias=-.0005;scene.add(sun,sun.target,hemi);return{sun,hemi}}
 export function backdrop(scene,sky,tl,o){const plane=(t,w,h,rx,y,z,c,ro,tr)=>{t=t.clone();t.wrapS=T.RepeatWrapping;t.repeat.set(rx,1);t.needsUpdate=true;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,color:c,transparent:tr,alphaTest:tr?.02:0,depthWrite:false,fog:false}));m.position.set(o.x,y+h/2,z);m.renderOrder=ro;m.material.transparent=!!tr;scene.add(m);return m};
   const w=o.w;return[plane(sky,w*1.7,72,w*1.7/150,-9,-78,0xffffff,-10,0),plane(tl,w*1.3,17,w*1.3/95,-.6,-46,0xe4ebdf,-6,1),plane(tl,w,10.5,w/62,-.4,-27,0xffffff,-5,1)]}
@@ -25,16 +32,19 @@ export function ground(scene,dirt,grass,dist,extra=''){const gm=new T.MeshLamber
 export function blades(scene,pts){const bl=new T.BufferGeometry;bl.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,.12,1,0],3));bl.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));const m=new T.MeshLambertMaterial({side:T.DoubleSide});const I=new T.InstancedMesh(bl,m,pts.length),c=new T.Color;pts.forEach(([x,z,h],i)=>{I.setMatrixAt(i,M(x,0,z,R(-.3,.3),R(-.6,.6),R(-.35,.35),[R(.012,.024),h||R(.04,.1),1]));I.setColorAt(i,c.setHSL(R(.17,.22),R(.45,.6),R(.26,.40)))});I.receiveShadow=true;I.frustumCulled=false;scene.add(I)}
 export function fence(scene,x0,x1,z,h=2.05,step=2.5){const L=[];for(let x=x0;x<=x1;x+=step)L.push([cyl(V(x,0,z),V(x,h+.06,z),.045,.045,12),,0x2b2829],[new T.SphereGeometry(.07,12,8),M(x,h+.12,z),0x2b2829]);for(const y of[h-.03,.10])L.push([cyl(V(x0,y,z),V(x1,y,z),.028,.028,8),,0x2b2829]);const m=new T.Mesh(merge(L),toon({vertexColors:true}));m.castShadow=true;scene.add(ink(m,.006));
   const t=canvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.lineCap='round';for(const[c,l,o]of[['#1c1a1b',10,0],['#5b5450',3,-2]]){x.strokeStyle=c;x.lineWidth=l;for(const a of[-1,0,1]){x.beginPath();x.moveTo(a*w+o,o);x.lineTo(a*w+w+o,h+o);x.stroke();x.beginPath();x.moveTo(a*w+w+o,o);x.lineTo(a*w+o,h+o);x.stroke()}}},1);t.repeat.set((x1-x0)/.13,h/.13);const g=new T.Mesh(new T.PlaneGeometry(x1-x0,h-.1),new T.MeshBasicMaterial({map:t,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));g.position.set((x0+x1)/2,h/2+.03,z);g.renderOrder=2;scene.add(g)}
+// pictures for later, one after the other, so whatever is needed now goes first
+const kept=[],seen=new Set;export const warm=async l=>{for(const u of l)if(!seen.has(u))await new Promise(r=>{seen.add(u);const i=new Image;i.crossOrigin='anonymous';i.onload=i.onerror=r;i.src=u;kept.push(i)})};
 // ---- flat drawings as jointed cut-outs standing in the scene
 import {Puppet} from './puppet.js';
 // ahead: fetch a drawing now, the next cutout() with the same name gets it
-const hot=new Map,key=(n,t)=>n+'|'+(t||''),parts=(n,t)=>Promise.all([json(`p/${n}.json`),load(`p/${t||n}.webp`)]);
+const hot=new Map,key=(n,t)=>n+'|'+(t||''),parts=(n,t,k,like)=>Promise.all([PK.then(P=>P.meta[n]||json(`p/${n}.json`)),k==null?load(`p/${t||n}.webp`):soon(`p/${t||n}.webp`,k,like)]);
 export const ahead=(n,t)=>{const p=parts(n,t);p.catch(()=>{});hot.set(key(n,t),p)};
-export async function cutout(name,tex){const k=key(name,tex),h=hot.get(k);hot.delete(k);const[meta,t]=await(h||parts(name,tex));t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
+// at: comes later, needed around there
+export async function cutout(name,tex,at,like){const k=key(name,tex),h=hot.get(k);hot.delete(k);const[meta,t]=await(h||parts(name,tex,at,like));t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
   const mk=(order=0)=>{const root=new T.Group,inner=new T.Group;root.add(inner);const s=1/meta.h;let n=0;const st={tex:()=>t,mesh(v,uv,idx){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(v.length/2*3),3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(idx,1));const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,side:T.DoubleSide,depthWrite:false,alphaTest:.02}));m.frustumCulled=false;m.renderOrder=order+(++n)*.01;m.castShadow=true;m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:t,alphaTest:.5,side:T.DoubleSide});inner.add(m);return m}};
     const p=new Puppet(st,meta,null),I=[1,0,0,1,0,0];p.root=root;p.inner=inner;p.order=o=>p.parts.forEach((q,i)=>q.mesh.renderOrder=o+i*.01);
     p.show=()=>{p.solve(I);p.skin();for(const q of p.parts){q.mesh.visible=q.vis;if(!q.vis)continue;const a=q.mesh.geometry.attributes.position,d=a.array;for(let i=0,j=0;i<q.o.length;i+=2,j+=3){d[j]=(q.o[i]-meta.cx)*s;d[j+1]=(meta.foot-q.o[i+1])*s}a.needsUpdate=true}};
-    p.pt=(x,y)=>{const M=p.b[0].M||I;return[(M[0]*x+M[2]*y+M[4]-meta.cx)*s,(meta.foot-(M[1]*x+M[3]*y+M[5]))*s]};return p};mk.meta=meta;return mk}
+    p.pt=(x,y)=>{const M=p.b[0].M||I;return[(M[0]*x+M[2]*y+M[4]-meta.cx)*s,(meta.foot-(M[1]*x+M[3]*y+M[5]))*s]};return p};mk.meta=meta;mk.map=t;return mk}
 export class Idler{constructor(p,i){this.p=p;this.i=i;this.t=i*1.7;this.lk=0;this.hr=0;this.ht=0;this.hop=0}
   step(dt){this.t+=dt;const t=this.t,B=this.p.B,i=this.i,b=Math.sin(t*1.8+i);this.lk-=dt;if(this.lk<0){this.lk=1.2+Math.random()*2;this.ht=(Math.random()-.5)*.13}this.hr+=(this.ht-this.hr)*(1-Math.exp(-5*dt));this.hop=Math.max(0,this.hop-dt*2.2);
     B.hips.r=Math.sin(t*.8+i)*.010;B.hips.tx=Math.sin(t*.8+i)*7;B.chest.r=-Math.sin(t*.8+i+.5)*.016;B.chest.sy=1+b*.005;B.chest.ty=-b*2;B.head.r=this.hr-B.chest.r*.6;B.head.ty=-b*1.4;if(B.pick){B.pick.ty=Math.sin(t*13)*13*(.5+.5*Math.sin(t*1.3)**2);B.pick.tx=Math.sin(t*13+.6)*5;B.head.r+=Math.sin(t*3.2)*.03}

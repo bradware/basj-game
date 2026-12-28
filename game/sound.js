@@ -1,4 +1,6 @@
-// Music from the movie and small sound effects made on the spot. Nothing plays until the first tap or key.
+// Music from the movie and small sound effects made on the spot. Most browsers keep it all silent until the first tap or key.
+// 'playback' below: an iPhone with its ring switch on silent mutes sound made this way, unless the page says that it plays media, like a video.
+import {later} from './line.js';const SOON=/kick|down|whip/;
 let C=null,out,mus,fx,src=null,bufs={},cur=0,playing=false,token=0;const LIST=['au/jam.mp3','au/heroes.mp3'];
 const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 // tunes made for the game: file, where the loop starts and ends in seconds. And what plays if one can't be loaded
@@ -6,18 +8,20 @@ const OWN={fight:['au/fight.mp3',.154,38.554],win:['au/win.mp3',.154,32.154],lux
 // recorded effects: files (one is picked, never the same twice in a row) and how loud. Until they are loaded the ones made on the spot below do the job
 const REC={kick:[['kick1','kick2','kick3','kick4'],.95],ko:[['ko'],1.1],down:[['fall'],.9],whip:[['whoosh'],.7],crowd:[['cheer'],.8],kiss:[['kiss'],.9],clang:[['pan'],.85],bwong:[['twang'],1],jet:[['jet'],.75],touchdown:[['touchdown'],.8],scratch:[['scratch'],.75],ferry:[['ferry'],.75],gull:[['gull'],.9]},rec={},prev={};let hush=0;
 export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1',voice:read('basj-voice','1')==='1',get ctx(){return C},
-  wake(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;C=new K;out=C.createDynamicsCompressor();out.connect(C.destination);mus=C.createGain();mus.gain.value=0;mus.connect(out);fx=C.createGain();fx.gain.value=.9;fx.connect(out)}if(C.state!=='running'&&!document.hidden)C.resume()?.catch?.(()=>{})},
+  wake(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;try{navigator.audioSession.type='playback'}catch{}C=new K;out=C.createDynamicsCompressor();out.connect(C.destination);mus=C.createGain();mus.gain.value=0;mus.connect(out);fx=C.createGain();fx.gain.value=.9;fx.connect(out)}if(C.state!=='running'&&!document.hidden)C.resume()?.catch?.(()=>{})},
   get(u){return bufs[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).catch(e=>{delete bufs[u];throw e})},
   // the effects are small: all of them, as soon as there is sound. The songs for the ending come when the ending is near
-  prep(){if(!C||A.ready)return;A.ready=1;for(const k in REC)for(const n of REC[k][0])A.get(`au/${n}.mp3`).then(b=>rec[n]=b).catch(e=>console.warn('sound',e))},
+  prep(){if(!C||A.ready)return;A.ready=1;for(const k in REC)for(const n of REC[k][0])later(SOON.test(k)?1.2:20,()=>A.get(`au/${n}.mp3`)).then(b=>rec[n]=b).catch(e=>console.warn('sound',e))},
   songs(){if(C)for(const k in OWN)A.get(OWN[k][0]).catch(()=>{delete bufs[OWN[k][0]]})},
-  // Space Jam first, then Heroes, then round again
-  async play(from=0){A.wake();if(!C)return;A.prep();A.halt();for(const k in OWN)if(k!=='win')delete bufs[OWN[k][0]];playing=true;cur=from;A.level();const me=++token;const next=async()=>{try{const b=await A.get(LIST[cur]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.connect(mus);s.onended=()=>{if(me===token){cur=(cur+1)%LIST.length;next()}};s.start();src=s;A.get(LIST[(cur+1)%LIST.length]).catch(()=>{})}catch(e){console.warn('music',e)}};next()},
+  // the start screen: the same songs, quietly. They begin by themselves where the browser allows it, otherwise with the first tap or key
+  menu(){if(!A.music){A.low=1;return}A.play(0,1);if(document.hidden)C?.suspend()?.catch?.(()=>{})},
+  // Space Jam first, then Heroes, then round again. Started right after the start screen came on, the song just gets louder
+  async play(from=0,low=0){A.wake();if(!C)return;if(!low){A.prep();if(A.low&&playing&&!from&&!cur&&(!src||C.currentTime-A.t0<8)){A.low=0;A.level();return}}A.halt();A.low=low;for(const k in OWN)if(k!=='win')delete bufs[OWN[k][0]];playing=true;cur=from;A.level();const me=++token;const next=async()=>{try{const b=await A.get(LIST[cur]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.connect(mus);s.onended=()=>{if(me===token){cur=(cur+1)%LIST.length;next()}};s.start();src=s;A.t0=C.currentTime;/* the next song is a big file: ask for it near the end of this one */clearTimeout(A.nx);A.nx=setTimeout(()=>{if(me===token&&!A.low)later(21,()=>A.get(LIST[(cur+1)%LIST.length])).catch(()=>{})},Math.max(0,b.duration-40)*1000)}catch(e){console.warn('music',e)}};next()},
   // a tune of its own for one part of the game: round and round until the next cue. Without a recording the old songs do the job
   async cue(n){if(n==null){A.halt();hush=1;return}if(typeof n==='number')return A.play(n);const q=OWN[n];if(!q)return OLD[n]==null?0:A.play(OLD[n]);A.wake();if(!C)return;A.halt();playing=true;A.level();for(const u of LIST)delete bufs[u];const me=++token;try{const b=await A.get(q[0]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=q[1]||0;s.loopEnd=q[2]||b.duration;s.connect(mus);s.start();src=s}catch(e){console.warn('music',e);delete bufs[q[0]];if(me===token&&OLD[n]!=null)A.play(OLD[n])}},
-  halt(){token++;hush=0;playing=false;try{src?.stop()}catch{}src=null},
-  level(duck){if(duck!=null)A.duck=duck;if(C)mus.gain.setTargetAtTime(A.music?(A.talk?.07:A.duck?.15:.32):0,C.currentTime,.25)},
-  toggle(k){A[k]=!A[k];save('basj-'+k,A[k]?1:0);A.wake();if(k==='music'){A.level();if(A.music&&!playing&&!hush&&A.want)A.play()}return A[k]},
+  halt(){token++;hush=A.low=0;playing=false;try{src?.stop()}catch{}src=null},
+  level(duck){if(duck!=null)A.duck=duck;if(C)mus.gain.setTargetAtTime(A.music?(A.talk?.07:A.duck?.15:A.low?.14:.32):0,C.currentTime,.25)},
+  toggle(k){A[k]=!A[k];save('basj-'+k,A[k]?1:0);A.wake();if(k==='music'){A.level();if(A.music&&!playing&&!hush){if(A.want)A.play();else if(A.low)A.menu()}}return A[k]},
   hit(n){if(!A.sfx||!C||C.state!=='running')return;const r=REC[n],l=r&&r[0].filter(k=>rec[k]&&(k!==prev[n]||r[0].length<2));if(l?.length){const k=l[Math.random()*l.length|0],s=C.createBufferSource(),v=C.createGain();prev[n]=k;s.buffer=rec[k];v.gain.value=r[1];s.connect(v);v.connect(fx);s.start();return}(FX[n]||(()=>{}))(C.currentTime)}};
 // a tone that slides from f0 to f1, and a burst of filtered noise
 const tone=(t,f0,f1,d,g,type='sine',a=.005)=>{const o=C.createOscillator(),v=C.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(v);v.connect(fx);o.start(t);o.stop(t+d+.03)};
@@ -29,7 +33,7 @@ const FX={
   jump(t){tone(t,240,560,.16,.16,'triangle');noise(t,500,1500,.14,.08)},land(t){noise(t,240,90,.14,.5,.8,'lowpass');noise(t,1800,700,.09,.10)},step(t){noise(t,1500,700,.05,.055,.9);noise(t,210,120,.05,.10,.8,'lowpass')},
   kick(t){noise(t,900,200,.12,.9,.8);tone(t,170,55,.18,.6);tone(t+.03,1300,300,.08,.10,'square')},down(t){noise(t,200,60,.28,.9,.7,'lowpass');for(let i=0;i<4;i++)noise(t+.05+i*.07,2600-i*300,1800,.05,.20,5)},
   slip(t){tone(t,1500,300,.42,.16,'sine',.01);tone(t+.02,1540,310,.42,.06,'triangle')},thud(t){noise(t,190,55,.3,1,.7,'lowpass');tone(t,110,45,.25,.6)},clack(t){tone(t,1100,900,.05,.3,'square');noise(t,2400,1500,.05,.5,4)},
-  say(t){tone(t,520,700,.06,.075,'sine')},gulp(t){tone(t,150,330,.085,.30,'sine',.012);tone(t+.085,300,120,.11,.24,'sine',.008);noise(t+.02,240,520,.13,.09,2.2)},pop(t){tone(t,420,980,.09,.18,'sine')},whip(t){noise(t,500,3400,.20,.30,.9,'bandpass',.09)},in(t){noise(t,300,2400,.30,.22,.8,'bandpass',.16)},out(t){noise(t,2200,300,.24,.20,.8,'bandpass',.02)},
+  say(t){tone(t,520,700,.06,.075,'sine')},crunch(t){for(const[d,g]of[[.10,.16],[.42,.12],[.74,.09],[1.06,.06]])for(let i=0;i<4;i++)noise(t+d+i*.022,2600-i*260+Math.random()*500,1500,.028,g,2.4)},gulp(t){tone(t,150,330,.085,.30,'sine',.012);tone(t+.085,300,120,.11,.24,'sine',.008);noise(t+.02,240,520,.13,.09,2.2)},pop(t){tone(t,420,980,.09,.18,'sine')},whip(t){noise(t,500,3400,.20,.30,.9,'bandpass',.09)},in(t){noise(t,300,2400,.30,.22,.8,'bandpass',.16)},out(t){noise(t,2200,300,.24,.20,.8,'bandpass',.02)},
   hey(t){[523,659,784,1047].forEach((f,i)=>{tone(t+i*.075,f,f,.26,.15,'triangle');tone(t+i*.075,f/2,f/2,.2,.09,'square')})},wow(t){[392,494,587,784,988].forEach((f,i)=>tone(t+i*.05,f,f,.6,.08,'triangle'));tone(t+.28,1568,1568,.7,.05)},
   twirl(t){noise(t,260,3600,.66,.34,1.1,'bandpass',.30);for(let i=0;i<9;i++){const u=Math.pow(i/9,.6)*.6;tone(t+u,420*Math.pow(1.13,i),470*Math.pow(1.13,i),.09,.07,'triangle')}},
   change(t){noise(t,3800,500,.35,.5,.7,'bandpass',.004);tone(t,150,60,.22,.4);[784,988,1175,1568,1976,2349].forEach((f,i)=>tone(t+.04+i*.045,f,f,.5,.09,'triangle'))},

@@ -21,7 +21,7 @@ SITE = 'https://bigapplesportsjam.com/'
 
 # commercial songs: they play on the website, but don't belong in a public repo
 SONGS = {'au/jam.mp3', 'au/heroes.mp3'}
-SITE_TOOLS = ['build.sh', 'upload.py']
+SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
 TESTS = '''back back2 crew ctx early fight fightt film full jam jump keys kicks notch odd person prog replay
            runin safari skip snd songs still talk taps thumb touch trip ttl twirl yell'''.split()
 # nothing with one of these in it may go in
@@ -94,7 +94,7 @@ files, ahead, not_online = {}, [], []
 
 # the game: the page points at the folder that holds the live version
 page = online('game/')
-base = re.search(rb'<base href="/([^"]+)"><link rel="icon"[^>]*>', page)
+base = re.search(rb'<base href="/([^"]+)">', page)
 if not base:
     sys.exit('The game page on the website looks different than expected, nothing was copied')
 live = base[1].decode()
@@ -103,10 +103,14 @@ names = sorted(os.path.relpath(os.path.join(at, n), jam) for at, _, ns in os.wal
 names = [n for n in names if n not in SONGS and n != 'index.html']
 with ThreadPoolExecutor(12) as pool:
     served = dict(zip(names, pool.map(lambda n: online(live + n), names)))
-# build.sh adds that line and the folder's full address, neither is in the project's own page
-served['index.html'] = page.replace(base[0], b'').replace(b'href="/' + base[1], b'href="')
+    ours = dict(zip(names, pool.map(lambda n: read('jam-src/jam', n), names)))
+# build.sh adds that line, the folder's full address and game-head.html, none of them are in the project's own page
+head = read('site-tools/game-head.html').strip()
+if head not in page:
+    ahead.append('site-tools/game-head.html')
+served['index.html'] = page.replace(base[0], b'').replace(head, b'').replace(b'href="/' + base[1], b'href="')
 for name, there in served.items():
-    here = read('jam-src/jam', name)
+    here = ours.get(name) or read('jam-src/jam', name)
     if there is None:
         not_online.append(name)
     elif not same(name, there, here):
@@ -120,7 +124,7 @@ if not same('index.html', online(''), home):
     ahead.append('site/index.html')
 for name in ('404.html', '_redirects'):
     files['site/' + name] = read('site', name)
-for name in sorted({n.decode() for n in re.findall(rb'art/[\w.-]+', home)}):
+for name in sorted({n.decode() for n in re.findall(rb'art/[\w.-]+|favicon\.ico', home + head)}):
     there = files['site/' + name] = online(name)
     if not same(name, there, read('site', name)):
         ahead.append('site/' + name)
@@ -137,11 +141,11 @@ bad = []
 for path in files:
     if os.path.splitext(path)[1] not in TEXT:
         continue
-    ours = not path.startswith('game/v/')       # v/ is three.js
-    if ours:
+    own = not path.startswith('game/v/')       # v/ is three.js
+    if own:
         for old, new in NOTES:
             files[path] = re.sub(old, new, files[path])
-    found = PRIVATE.search(files[path]) or ours and QUOTE.search(files[path])
+    found = PRIVATE.search(files[path]) or own and QUOTE.search(files[path])
     if found:
         around = files[path][max(0, found.start() - 80):found.end() + 80]
         bad.append(f'{path}: {" ".join(around.decode(errors="replace").split())}')
