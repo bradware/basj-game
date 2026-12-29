@@ -1,3 +1,28 @@
+// ---------------------------------------------------------------------------------------------
+// VOICES. They all live in the folder vo/, next to this file.
+//
+// None of them are in this repo, because they are made from the voices of real people.
+// Without them the game runs the same, with speech bubbles only. The website uses these files:
+//   vo/index.json   the list: which file, and which part of it, belongs to which speech bubble
+//   Anthony         ant1-c14548.mp3  ant2-d9f80a.mp3  ant3-ecd2f0.mp3
+//                   ant4-d58176.mp3  ant5-aa1587.mp3  ant6-674ad1.mp3
+//   Lachie          lac1-a340d8.mp3  lac2-5c03e0.mp3  lac3-786815.mp3
+//                   lac4-fbd78c.mp3  lac5-f97919.mp3
+//   Rei             rei1-e7ff2c.mp3  rei2-f27284.mp3  rei3-402e4d.mp3
+//                   rei4-13390b.mp3  rei5-36ab69.mp3
+//   Banjo Guy       ban1-9b54b2.mp3  ban2-b5de9c.mp3
+//   Doug            dou1-40a207.mp3  dou2-9f88aa.mp3  dou3-4cf585.mp3
+//                   dou4-35511e.mp3  dou5-5faf2d.mp3  dou6-736683.mp3
+//                   dou7-04a11f.mp3
+//   Trevor          tre1-4df21f.mp3  tre2-979d5b.mp3  tre3-2e8f97.mp3
+//                   tre4-36f4d3.mp3  tre5-25b803.mp3
+//   the camera man  vid1-6278fc.mp3  vid2-fc1a1e.mp3  vid3-07a610.mp3
+//                   vid4-025156.mp3  vid5-55fef6.mp3
+// Tripp and Brad have no recordings.
+//
+// Each file holds many lines in a row, the ones you hear first at the front. The letters after
+// the dash change whenever a recording does, so that browsers never play an old one.
+// ---------------------------------------------------------------------------------------------
 // The guys' own voices: one recording per bubble. Off while VOICES in level.js is 0. A bubble without a recording is silent and keeps its normal timing.
 import {A} from './sound.js';import {later} from './line.js';import {VOICES,RYAN_TALKS,BRAD_TALKS,CREW} from './level.js';
 const DIR='vo/',LOUD=[.92,.5],KEEP=14,key=s=>typeof s==='string'?s:s[0];

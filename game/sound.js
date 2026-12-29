@@ -1,3 +1,18 @@
+// ---------------------------------------------------------------------------------------------
+// SONGS AND SOUND EFFECTS. They all live in the folder au/, next to this file.
+//
+// Two songs are NOT in this repo, because they are commercial recordings:
+//   au/jam.mp3      the Space Jam song. Plays first
+//   au/heroes.mp3   "Heroes". Plays second, then the first one again
+// The game runs fine without them, there is just no music until the last fight.
+// To hear music while you walk, put two mp3s of your own there under exactly those names.
+//
+// These were made for the game and are in the repo:
+//   au/fight.mp3    the last fight
+//   au/win.mp3      when you win the fight, and again on the win screen
+//   au/luxury.mp3   the jet
+//   the short ones  kicks, cheers, the banjo, the ferry and so on, see REC below
+// ---------------------------------------------------------------------------------------------
 // Music from the movie and small sound effects made on the spot. Most browsers keep it all silent until the first tap or key.
 // 'playback' below: an iPhone with its ring switch on silent mutes sound made this way, unless the page says that it plays media, like a video.
 import {later} from './line.js';const SOON=/kick|down|whip/;

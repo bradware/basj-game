@@ -6,7 +6,11 @@ usage: python3 repo-tools/copy-in.py [project folder]     (default /mnt/project-
 This repo is public, so a game or website file only goes in if bigapplesportsjam.com already serves
 the same file. If the project folder is ahead of the website, nothing is copied: put the new
 version on the website first. The project folder is only read. Nothing is committed or pushed.
+
+It also writes the comments at the top of game/sound.js and game/voice.js that say which songs and
+voices are left out and what their files are called.
 """
+import json
 import os
 import re
 import struct
@@ -21,6 +25,39 @@ SITE = 'https://bigapplesportsjam.com/'
 
 # commercial songs: they play on the website, but don't belong in a public repo
 SONGS = {'au/jam.mp3', 'au/heroes.mp3'}
+SONG_NOTE = '''\
+// ---------------------------------------------------------------------------------------------
+// SONGS AND SOUND EFFECTS. They all live in the folder au/, next to this file.
+//
+// Two songs are NOT in this repo, because they are commercial recordings:
+//   au/jam.mp3      the Space Jam song. Plays first
+//   au/heroes.mp3   "Heroes". Plays second, then the first one again
+// The game runs fine without them, there is just no music until the last fight.
+// To hear music while you walk, put two mp3s of your own there under exactly those names.
+//
+// These were made for the game and are in the repo:
+//   au/fight.mp3    the last fight
+//   au/win.mp3      when you win the fight, and again on the win screen
+//   au/luxury.mp3   the jet
+//   the short ones  kicks, cheers, the banjo, the ferry and so on, see REC below
+// ---------------------------------------------------------------------------------------------
+'''
+VOICE_NOTE = '''\
+// ---------------------------------------------------------------------------------------------
+// VOICES. They all live in the folder vo/, next to this file.
+//
+// None of them are in this repo, because they are made from the voices of real people.
+// Without them the game runs the same, with speech bubbles only. The website uses these files:
+//   vo/index.json   the list: which file, and which part of it, belongs to which speech bubble
+{files}
+// {silent} no recordings.
+//
+// Each file holds many lines in a row, the ones you hear first at the front. The letters after
+// the dash change whenever a recording does, so that browsers never play an old one.
+// ---------------------------------------------------------------------------------------------
+'''
+WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou': 'Doug', 'tre': 'Trevor',
+       'tri': 'Tripp', 'vid': 'the camera man', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
 TESTS = '''back back2 crew ctx early fight fightt film full jam jump keys kicks notch odd person prog replay
            runin safari skip snd songs still talk taps thumb touch trip ttl twirl yell'''.split()
@@ -132,6 +169,18 @@ for name in sorted({n.decode() for n in re.findall(rb'art/[\w.-]+|favicon\.ico',
 if ahead:
     sys.exit('Not the same on the website, so nothing was copied:\n  ' + '\n  '.join(ahead))
 
+# say in the code which sound files are left out. The names of the voice files come from the live list
+voices = json.loads(online(live + 'vo/index.json') or b'{}')
+lines = []
+for who, label in WHO.items():
+    names = [name for name, _ in voices.get(who, {}).get('f', [])]
+    for i in range(0, len(names), 3):
+        lines.append(f'//   {label if not i else "":<15} ' + '  '.join(names[i:i + 3]))
+silent = [label for who, label in WHO.items() if who not in voices]
+silent = ' and '.join(silent) + (' have' if len(silent) > 1 else ' has') if silent else 'Nobody has'
+files['game/sound.js'] = SONG_NOTE.encode() + files['game/sound.js']
+files['game/voice.js'] = VOICE_NOTE.format(files='\n'.join(lines), silent=silent).encode() + files['game/voice.js']
+
 for name in SITE_TOOLS:
     files['site-tools/' + name] = read('site-tools', name)
 for name in TESTS:
@@ -167,7 +216,8 @@ for top in ('game', 'site', 'site-tools', 'tests'):
     for at, _, ns in os.walk(os.path.join(REPO, top)):
         for n in ns:
             path = os.path.relpath(os.path.join(at, n), REPO)
-            if path not in files and n != 'README.md':
+            own_sound = path.startswith('game/vo/') or path.removeprefix('game/') in SONGS   # somebody's own, never in git
+            if path not in files and n != 'README.md' and not own_sound:
                 os.remove(os.path.join(REPO, path))
                 gone += 1
 

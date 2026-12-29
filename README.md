@@ -18,7 +18,7 @@ Open the address it prints. Opening `game/index.html` by double-clicking doesn't
 
 | Folder | What it is |
 | --- | --- |
-| `game/` | The game, as it is on the website. What everyone says is in `level.js`. |
+| `game/` | The game, as it is on the website, plus the lists of sound files at the top of `sound.js` and `voice.js`. What everyone says is in `level.js`. |
 | `site/` | The home page with the Game and Movie buttons |
 | `site-tools/` | Puts the home page and the game together and sends them to the website |
 | `tests/` | Robots that play the game to find bugs, see [`tests/README.md`](tests/README.md) |
@@ -28,8 +28,8 @@ The game is plain JavaScript with [three.js](https://threejs.org), with no build
 
 ## What is not in here
 
-- **Two songs from the movie:** `game/au/jam.mp3` (the Space Jam song) and `game/au/heroes.mp3` ("Heroes"). They are commercial recordings. Without them the game runs the same, but it is quiet between the sound effects until the fight.
-- **The voices.** On the website everyone talks out loud. Those recordings (`game/vo/`) are not shared here, so this copy has speech bubbles only.
+- **Two songs from the movie:** `game/au/jam.mp3` (the Space Jam song) and `game/au/heroes.mp3` ("Heroes"). They are commercial recordings. Without them the game runs the same, but there is no music until the last fight. The top of [`game/sound.js`](game/sound.js) lists every song and where it plays.
+- **The voices,** in `game/vo/`. On the website almost everyone talks out loud. Those recordings are made from real people's voices, so this copy has speech bubbles only. The top of [`game/voice.js`](game/voice.js) lists the files by name and who is in them.
 - **The movie and the trailer.** They are on YouTube, linked from the website.
 - **The original art, photos and recordings** that the game was made from, and anything that isn't on the website yet.
 

@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 .env*
 node_modules/
+
+# sound files that must not end up in this public repo, see the top of game/sound.js and game/voice.js
+game/au/jam.mp3
+game/au/heroes.mp3
+game/vo/
