@@ -57,9 +57,10 @@ export class Mug{
     // what the foam leaves on his lip
     const d=document.createElement('canvas');d.width=256;d.height=96;const y=d.getContext('2d');y.lineJoin='round';const M=()=>{y.beginPath();y.moveTo(14,52);y.bezierCurveTo(20,30,52,26,74,22);y.bezierCurveTo(92,8,116,16,128,26);y.bezierCurveTo(142,14,168,10,184,24);y.bezierCurveTo(212,26,238,34,243,54);y.bezierCurveTo(246,72,224,74,214,64);y.bezierCurveTo(200,76,184,70,174,58);y.bezierCurveTo(158,66,142,62,128,54);y.bezierCurveTo(112,64,94,64,82,56);y.bezierCurveTo(70,72,52,74,42,64);y.bezierCurveTo(28,76,10,68,14,52);y.closePath()};M();y.strokeStyle='#5b3524';y.lineWidth=7;y.stroke();y.fillStyle='#fff4da';y.fill();y.save();M();y.clip();y.fillStyle='#e9cc98';for(const[a,b,r]of[[44,66,13],[84,60,11],[128,58,12],[172,62,12],[214,66,13]]){y.beginPath();y.arc(a,b+3,r,0,7);y.fill()}y.fillStyle='#fffdf6';for(const[a,b,r]of[[60,36,7],[96,26,6],[156,28,7],[200,38,6],[30,50,4],[226,50,4],[128,38,4]]){y.beginPath();y.arc(a,b,r,0,7);y.fill()}y.restore();
     const s=new T.Mesh(new T.PlaneGeometry(.215,.0806),mat(tex(d)));s.renderOrder=202;s.visible=false;F.root.add(s);this.st=s;this.reset()}
-  reset(){this.want=0;this.k=0;this.d=0;this.t=0;this.q=0;this.vol??=V0;this.round??=0;this.foam=0;this.key='';this.gulp=0;this.root.visible=this.st.visible=false}
+  reset(){this.want=0;this.k=0;this.d=0;this.t=0;this.q=0;this.vol??=V0;this.foam=0;this.key='';this.gulp=0;this.root.visible=this.st.visible=false}
   // the next go at it
-  sip(){this.want=2;this.q=0;this.g=0;this.v0=this.vol;this.v1=VOL[Math.min(this.round++,1)]}
+  fill(n=1){this.vol=n===2?VOL[0]:V0;this.key=''}
+  sip(n=1){this.want=2;this.q=0;this.g=0;this.v0=this.vol;this.v1=VOL[n-1]}
   // what the head does meanwhile: [lean, down, eyes shut, jaw]
   get head(){const d=this.d,b=this.gulp;return[.075*d,(-16-9*b)*d,d>.55,10*d]}
   step(dt){this.t+=dt;const t=this.t,F=this.F,M=F.p.B.head.M,pt=(x,y)=>[(M[0]*x+M[2]*y+M[4]-800)/1000,(1600-(M[1]*x+M[3]*y+M[5]))/1000];

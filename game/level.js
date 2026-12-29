@@ -5,7 +5,7 @@ export const VOICES=1;
 // 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;
 // shown on the start screen while PREVIEW is 1, to tell one test version from the next
-export const BUILT='Dec 29, 1:59 PM';
+export const BUILT='Dec 29, 3:40 PM';
 // when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
 export const RYAN_TALKS=2;
 // 0: Brad has no voice, only a few bubbles where a joke needs his line. 1: his recordings play
@@ -27,11 +27,13 @@ export const LEVEL={
   trees:[[-3.4,0],[10.6,1],[21.4,0],[33.0,1],[44.2,0],[52.4,1],[63.2,0],[85,1]],leaves:[1.5,16,30,47,58,66],benches:[4.6,15.2,30.4,46.8,59.4,66.8],piles:[1.2,61.8],bases:[5.2,36.2,65.2],glove:41.9};
 // who speaks: b Brad, o the guy, v the camera man. Two texts means Spanish with subtitles.
 // The guys do the talking. Brad only gets a line when it sets something up.
+// Anthony and his pint, early in his talk so nobody misses it
+export const PINT=[['o','Watch this. I’m gonna split the G.',{do:'pint'}],['o','',{do:'sip',t:3.5}],['o','Split it.',{do:'show',t:2}],['b','That’s the top of the G.',{g:'gee',t:2.6}],['b','',{g:'gee',t:1.8}],['o','Twelve? Out of ten?',{do:'show',t:2.8}]];
 // Extras: look (change outfit), t (seconds), g (cut to a whole-body shot), do (hair, socks)
 export const TALK={
   // one line to send you off, then his joke while you are already walking. Rei answers it later
   vid:[['v','Go say hey to everybody. Act natural.',{t:1.9}],['v','What’s the difference between Mexicans and Puerto Ricans?',{t:2.4}],['b','I don’t know.',{t:1.1}],['v','Me either.',{t:1.8}]],
-  ant:[['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four AM playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
+  ant:[['v','Is this the Mexican one? Do it in Spanish.'],['o','I’m Italian.',{t:2.2}],...PINT,['o','I moved from San Francisco to Amsterdam and got jacked.'],['o','In San Francisco I was up till four AM playing Rocket League.'],['o','Rocket League is out. My Rocket Man is in.',{t:3.2}],['o','I did all this for my son, Remy. Best thing I ever made.'],['o','The arms are a close second.',{t:2.6}],['o','I’m handsome in real life. But as a cartoon? Pretty sexy. Wanna see?',{t:4.2,tease:'You’re still thinking about the cartoon.'}]],
   lac:[['o','Just ran a marathon, mate. Forty-two fucking kilometres.',{t:3.2}],['b','How was it?',{t:1.6}],['o','Horrible. My legs are still cooked.',{t:2.8}],['o','Anyway. Avengers: Doomsday. You, me, large popcorn.',{t:3.2}],['b','Or we could go to Soho tomorrow.',{t:2.4}],['o','Last time you trapped me. Four hours. I was holding your bags, cunt.',{t:3.8}],['b','You really helped, though.',{t:2}],['o','Someone had to. You need trousers, dude.',{t:3.2}],['o','And yeah, alright. Everybody looks at the package.'],['b','I wasn’t looking.',{t:1.9}],['o','The box, dickhead.',{t:2.6,g:'box'}],['o','…Eyes up here, Brad.',{t:2.6}]],
   rei:[['o',['Hoy, Giancarlo Stanton. Punto.','Today, Giancarlo Stanton. Period.'],{t:2.8}],['v','He doesn’t look Mexican.'],['o','I’m from Puerto Rico.',{t:2.4}],['v','Finally. So what’s the difference?'],['o','About two thousand miles, bro.',{t:2.8}],['o',['Juan Pa ha estado preguntando por ti, bro.','“Juan Pa” has been asking about you, bro.']],['o',['Pero ustedes dos juntos en un mismo cuarto son demasiado poderosos.','But y’all are too powerful together in one room.']],['o',['Tengo que mantenerte lejos de mis amigos puertorriqueños.','I have to gatekeep you from my Puerto Rican friends.']],['o',['La última vez cantaste Bad Bunny tres horas.','Last time you sang Bad Bunny for three hours.'],{t:3}],['o',['Una sola canción.','One song.'],{t:2.2}],['o',['Este año casi lo teníamos, mano. Casi.','We almost had it this year, man. Almost.'],{t:3}],['o',['Pero Stanton va a volver. Más grueso que nunca.','But Stanton will be back. Thicker than ever.'],{t:3.2}],['b','You know this is softball, right?'],['o',['…¿No es fútbol?','…It’s not soccer?'],{t:2.4}],['o','Still, second best day of my life. First is TKE Polar Beach Party, 2012.'],['o',['Brutal, mano. Brutal.','Amazing, man. Amazing.'],{t:2.4}]],
   ban:[['b','Can you play us something?'],['o','Happy or sad?'],['v','Can we get a shot of the shoes?'],['o','Yeah bro, the lemon pepper steppers.',{g:'shoes',t:3}],['o','You mind taking yours off? I live here.',{do:'socks',t:2.8}],['o','Third tree past the boathouse. The one that hums.'],['o','There were four of us in the band.',{t:2.8}],['b','What happened to them?'],['o','…Happy or sad, bro?',{t:2.8}]],
@@ -232,10 +234,10 @@ export const TRIP={
 // Small sad things to do on the way: where, the button, what it does. The last one is the end of it. Then: hangs his head, a special effect, how often Watch it presses the button, and whose it is.
 export const SPOTS=[
   [4.6,'Stretch',['You pulled something.','You pulled the other one.'],1],
-  // Anthony and his pint: two goes at it, and he is out by half a letter both times
+  // Anthony and his pint: the first go is in his talk, the second one is here. He is out by half a letter both times
   [10.9,'Split the G',[
-    [['o','Watch this. I’m gonna split the G.',{do:'pint'}],['o','',{do:'sip',t:3.5}],['o','Split it.',{do:'show',t:2}],['b','That’s the top of the G.',{g:'gee',t:2.6}],['b','',{g:'gee',t:1.8}],['o','Twelve? Out of ten?',{do:'show',t:2.8}]],
-    [['o','Again. Watch.',{do:'pint',t:2}],['o','',{do:'sip',t:3.5}],['b','That’s the bottom of the G.',{g:'gee',n:2,t:2.6}],['b','',{g:'gee',n:2,t:1.8}],['o','One on top, one on the bottom. That’s a split.',{do:'show',t:3.8}]]],0,0,1,'ant'],
+    PINT,
+    [['o','Again. Watch.',{do:'pint',n:2,t:2}],['o','',{do:'sip',n:2,t:3.5}],['b','That’s the bottom of the G.',{g:'gee',n:2,t:2.6}],['b','',{g:'gee',n:2,t:1.8}],['o','One on top, one on the bottom. That’s a split.',{do:'show',t:3.8}]]],0,0,0,'ant'],
   [43.8,'Check the mail',['A letter for you: “Keens Steakhouse. Tonight, 7 PM. Your table is confirmed.”','“P.S. Ryan is not on the reservation.”'],0,0,1],
   [61.6,'Feel something',['Nothing happened.','Something happened. It was hunger.'],1]];
 // when he goes down
