@@ -1,12 +1,12 @@
 // Talk mode: you are standing right in front of him. Only the other guy is on screen, a big drawn face that breathes, blinks and talks.
 // Screen units: the picture is 1 tall. The two sets sit side by side; the camera never moves, it only cuts between them.
-import * as T from './v/three.module.js';import {cutout,load} from './park.js';import {Spring,ss} from './actor.js';import {Mug} from './pint.js';
+import * as T from './v/three.module.js';import {cutout,load} from './park.js';import {Spring,ss} from './actor.js';import {Mug} from './pint.js';import {Huh} from './huh.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,R=(a,b)=>a+(b-a)*Math.random();
 // how far each jaw drops, how much the head moves, where the face is in the drawing (measured on the sheet, doubled)
 const F={ant:{j:30,my:640,x:850,top:20},lac:{j:26,my:610,x:820,top:20},rei:{j:22,my:520,x:784,top:26},ban:{j:20,w:275,my:670,x:950,top:50},dou:{j:28,my:660,x:930,top:20,hand:[.93,.17]},alt:{j:26,w:290,my:940,x:960,top:0,hand:[1.00,.16]},tre:{j:24,my:600,x:700,top:60},tri:{j:28,my:680,x:636,top:20}};
 const HAND={dou:'hand',alt:'hand2'};
 class Face{
-  constructor(n,mk,S){this.n=n;this.f=F[n];this.p=mk(200);this.root=this.p.root;this.t=R(0,9);this.bl=R(1,3);this.sy=0;this.open=new Spring(0,30,.75);this.nod=new Spring(0,8,.5);this.tilt=new Spring(0,5,.8);this.brow=new Spring(0,14,.6);this.hair=new Spring(0,5.5,.28);this.look=0;this.toss=0;for(const q of this.p.parts)q.mesh.material.depthTest=false;if(HAND[n])load(`s/${HAND[n]}.webp`).then(t=>{const[W_,H_,px,py]=n==='dou'?[811,1134,684,1024]:[919,1266,786,1151],w=W_/1000,h=H_/1000,g=new T.PlaneGeometry(w,h);g.translate(w/2-px/1000,-h/2+py/1000,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=201;m.visible=false;this.root.add(m);this.hand=m});if(n==='dou')load('s/bino.webp').then(t=>this.glasses(t));if(n==='ant')load('s/pint.webp').then(t=>{this.mug=new Mug(this,t,q=>S.snd?.(q))})}
+  constructor(n,mk,S){this.n=n;this.f=F[n];this.p=mk(200);this.root=this.p.root;this.t=R(0,9);this.bl=R(1,3);this.sy=0;this.open=new Spring(0,30,.75);this.nod=new Spring(0,8,.5);this.tilt=new Spring(0,5,.8);this.brow=new Spring(0,14,.6);this.hair=new Spring(0,5.5,.28);this.look=0;this.toss=0;for(const q of this.p.parts)q.mesh.material.depthTest=false;if(HAND[n])load(`s/${HAND[n]}.webp`).then(t=>{const[W_,H_,px,py]=n==='dou'?[811,1134,684,1024]:[919,1266,786,1151],w=W_/1000,h=H_/1000,g=new T.PlaneGeometry(w,h);g.translate(w/2-px/1000,-h/2+py/1000,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=201;m.visible=false;this.root.add(m);this.hand=m});if(n==='dou')load('s/bino.webp').then(t=>this.glasses(t));if(n==='ant'){this.hh=new Huh(this);load('s/pint.webp').then(t=>{this.mug=new Mug(this,t,q=>S.snd?.(q))})}}
   // the binoculars: both arms and all. A bird goes past in the glass
   glasses(t){const w=1.34,h=1.56,mk=(g,o)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,...o}));return m},g=new T.PlaneGeometry(w,h);g.translate(w/2-.67,.27-h/2,0);const m=mk(g,{map:t});m.renderOrder=202;m.visible=false;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#1d1216';x.beginPath();x.moveTo(2,16);x.quadraticCurveTo(30,8,54,27);x.quadraticCurveTo(64,20,74,27);x.quadraticCurveTo(98,8,126,16);x.quadraticCurveTo(98,24,76,42);x.lineTo(72,46);x.lineTo(76,60);x.lineTo(52,60);x.lineTo(56,46);x.lineTo(52,42);x.quadraticCurveTo(30,24,2,16);x.fill();x.fillStyle='#b5482a';x.fillRect(56,51,16,7);const bt=new T.CanvasTexture(c);bt.colorSpace=T.SRGBColorSpace;m.birds=[-.15,.15].map(x0=>{const q=mk(new T.PlaneGeometry(.075,.0375),{map:bt});q.renderOrder=203;q.x0=x0;m.add(q);return q});this.root.add(m);this.gl=m;this.bk=new Spring(0,7,.72);this.bino=0}
   // talking: 0 or 1. pep: how hard he moves while he does it
@@ -20,13 +20,15 @@ class Face{
     if(s.gl){s.bk.t=s.bino;s.bk.step(dt);const q=cl(s.bk.x,0,1);r=mix(r,Math.sin(t*1.1)*.035+s.nod.x*.03,q);ty=mix(ty,s.nod.x*5-br*2,q)}
     // drinking: chin up, eyes shut, a nod with every gulp
     const mu=s.mug?.want||s.mug?.d>.01?s.mug.head:null;if(mu){r=mix(r,mu[0],s.mug.d);ty+=mu[1]}
+    // it doesn't add up
+    const hh=s.hh;let hx=0;if(hh){hh.think(dt);const q=hh.head;r+=q[0];hx=q[1];ty+=q[2]}
     // throwing the hair back: chin down and round, then up and it all flies
     if(s.toss>0){s.toss+=dt;const q=s.toss;r+=(-.20*ss(0,.45,q)+.34*ss(.45,.8,q)-.14*ss(1.0,1.7,q));ty+=34*ss(0,.4,q)-52*ss(.4,.75,q)+18*ss(1,1.6,q);if(q>1.8)s.toss=0}
     // the hand comes up from below, goes in at the temple, drags back through the curls and lets them drop
     if(s.hand){const q=s.toss,H=s.hand;H.visible=q>0&&q<1.75;if(H.visible){const a=ss(0,.40,q),d=ss(.42,1.0,q),z=ss(1.15,1.7,q),[ex,ey]=s.f.hand;H.position.set(ex+.16*(1-a)+.10*d+.12*z,ey-1.05*(1-a)-.02*d-1.2*z,0);H.rotation.z=-.34*(1-a)-.17*d-.25*z;if(q>.45&&q<1)s.hair.v+=dt*(2.2+Math.sin(q*40)*1.2)}}
-    B.chest.sy=1+br*.0045;B.chest.sx=1+br*.0025;B.head.r=r;B.head.ty=ty;B.head.tx=Math.sin(t*.53)*4;
-    if(B.jaw){B.jaw.ty=o*s.f.j+(mu?mu[3]:0);B.jaw.r=o*.012}if(B.brow)B.brow.ty=-s.brow.x*9-o*2;
-    s.hair.t=-r*1.3+Math.sin(t*1.9)*.012;s.hair.step(dt);const h=s.hair.x;if(B.hairL)B.hairL.r=h+Math.sin(t*2.3)*.006;if(B.hairR)B.hairR.r=h+Math.sin(t*2.1+1)*.006;s.p.show();s.mug?.step(dt);
+    B.chest.sy=1+br*.0045;B.chest.sx=1+br*.0025;B.head.r=r;B.head.ty=ty;B.head.tx=Math.sin(t*.53)*4+hx;
+    if(B.jaw){B.jaw.ty=o*s.f.j*(hh?1-cl(hh.s.flat.x,0,1):1)+(mu?mu[3]:0);B.jaw.r=o*.012}if(B.brow)B.brow.ty=-s.brow.x*9-o*2;
+    s.hair.t=-r*1.3+Math.sin(t*1.9)*.012;s.hair.step(dt);const h=s.hair.x;if(B.hairL)B.hairL.r=h+Math.sin(t*2.3)*.006;if(B.hairR)B.hairR.r=h+Math.sin(t*2.1+1)*.006;s.p.show();hh?.show(o);s.mug?.step(dt);
     if(s.gl){const k=s.bk.x,H=s.gl;H.visible=k>.02;if(H.visible){const M=B.head.M,X_=945,Y_=440;H.position.set((M[0]*X_+M[2]*Y_+M[4]-800)/1000,(1600-(M[1]*X_+M[3]*Y_+M[5]))/1000-1.45*(1-k),0);H.rotation.z=-Math.atan2(M[1],M[0])-.10*(1-k);const u=(t%2.6)/1.7;for(const b of H.birds){b.visible=u<1;b.position.set(b.x0-.078+.156*u,.012+.03*u+Math.sin(u*9)*.004,0);b.material.opacity=ss(0,.12,u)*(1-ss(.88,1,u));b.scale.y=.75+.55*Math.sin(t*15)}}}}
   // a point of the drawing on the stage
   at(x,y){const[a,b]=this.p.pt(x,y),k=this.root.scale;return[this.root.position.x+a*k.x,this.root.position.y+b*k.y]}}
@@ -46,7 +48,7 @@ export async function makeStage(G){
     // extra whole-body actors for the third set: {obj, on(), off(), step(dt), mouth():[x,y], h}
     addProp(name,o){o.root.visible=false;scene.add(o.root);S.props[name]=o;o.root.traverse(m=>{if(m.material){m.material.depthTest=false;m.material.depthWrite=false}});return o},
     face(n){const f=cache[n];if(!f)return false;if(S.cur&&S.cur!==f)S.cur.root.visible=false;S.cur=f;f.root.visible=true;place(f);return true},
-    open(n){if(!S.face(n))return false;if(S.cur.gl){S.cur.bino=0;S.cur.bk.x=S.cur.bk.v=0}S.cur.mug?.reset();S.want=1;S.t=0;S.shot='o';S.x=0;S.z=1;return true},close(){S.want=0;if(S.tw){const w=S.tw;S.tw=null;if(!w.done)w.fn();fx.end();if(S.cur)place(S.cur);if(S.props[S.gag])layProp(S.props[S.gag])}},
+    open(n){if(!S.face(n))return false;if(S.cur.gl){S.cur.bino=0;S.cur.bk.x=S.cur.bk.v=0}S.cur.mug?.reset();S.cur.hh?.reset();S.want=1;S.t=0;S.shot='o';S.x=0;S.z=1;return true},close(){S.want=0;if(S.tw){const w=S.tw;S.tw=null;if(!w.done)w.fn();fx.end();if(S.cur)place(S.cur);if(S.props[S.gag])layProp(S.props[S.gag])}},
     // which set the camera looks at
     go(shot){S.shot=shot;S.x=X(shot)},
     // he spins up on the spot, there is a flash, and he comes out of it as somebody else. fn makes the change

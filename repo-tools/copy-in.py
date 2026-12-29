@@ -71,8 +71,8 @@ VOICE_NOTE = '''\
 WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou': 'Doug', 'tre': 'Trevor',
        'vid': 'Ryan', 'tri': 'Tripp', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
-TESTS = '''antpint back back2 camjump crew ctx dougloud early fight fightt film full geese gplay jam jump keys kicks notch
-           odd person prog replay runin safari skip snd songs still talk taps thumb title titlereal touch trip
+TESTS = '''antpint back back2 camjump crew ctx dougloud early fight fightt film full geese gplay huh huhflick jam jump keys kicks
+           notch odd person prog replay runin safari skip snd songs still talk taps thumb title titlereal touch trip
            ttl twirl yell'''.split()
 # nothing with one of these in it may go in
 PRIVATE = re.compile(rb'''/Users/|cmsg_|chan_[0-9A-Za-z]{8}|claude\.ai/|(?<=\w)@[\w-]+\.(com|net|org|me|io)\b

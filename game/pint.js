@@ -68,12 +68,12 @@ export class Mug{
     let v=this.vol;const to=.55,end=2.75;if(this.want===2){this.q+=dt;const q=this.q;this.d=ss(0,to,q)*(1-ss(end,end+.55,q));const u=cl((q-to-.05)/(end-to-.15),0,1),n=5,s=u*n,i=Math.floor(s),w=ss(.15,.75,s-i);v=mix(this.v0,this.v1,Math.min(1,(i+w)/n));this.gulp=u>0&&u<1?Math.sin((s-i)*Math.PI):0;if(i>=this.g&&u>0&&u<1){this.g=i+1;this.snd?.('gulp')}if(q>end+.6)this.want=1;if(q>end-.1)this.foam=1}else{this.d*=Math.exp(-9*dt);this.gulp=0;if(this.v1!=null)v+=(this.v1-v)*Math.min(1,dt*9),this.g&&(this.foam=1)}
     this.vol=v;const d=this.d,e=ss(0,1,this.k);
     // held up beside his face: where depends on how wide the picture is
-    const T_=F.narrow,hx=T_?.195:.34,hy=T_?.905:1.115,a0=-.045+Math.sin(t*1.3)*.018,[mx,my]=pt(872,662);
+    const T_=F.narrow,[gu,gt]=F.hh?F.hh.glass:[0,0],hx=(T_?.195:.34)-(T_?0:.03)*gu,hy=(T_?.905:1.115)+(T_?.03:.075)*gu,a0=-.045+Math.sin(t*1.3)*.018*(1-gu)+gt,[mx,my]=pt(872,662);
     if(d>.02||!this.lean)this.lean=lipAt(v);const a=mix(a0,Math.max(.16,this.lean),ss(.25,1,d)),X=mix(hx,mx,ss(0,.9,d)),Y=mix(hy,my,ss(0,.85,d))+.05*Math.sin(Math.PI*d)*(1-d);
     this.root.visible=true;this.root.position.set(X+.10*(1-e),Y-1.25*(1-e)+Math.sin(t*1.55)*.003,0);this.root.rotation.z=a+.25*(1-e);
     const b=pt(850,611);this.st.visible=this.foam>0&&this.k>.02;this.st.position.set(b[0],b[1],0);this.st.rotation.z=-Math.atan2(M[1],M[0]);
     // the drawing only changes while he drinks; held up, the level is where it is
-    const tilt=d>.02?a:0,key=d>.02?'':v.toFixed(4);if(key&&key===this.key)return;this.key=key;const x=this.x,K=this.K;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.c.width,this.c.height);x.setTransform(K,0,0,K,180*K,12*K);const near=LINE.find(l=>Math.abs(volAt(l)-v)<.004);pint(x,{vol:v,a:tilt,at:!tilt&&near?near:undefined,foam:mix(FOAM,24,d),t});this.tx.needsUpdate=true}
+    const tl=d>.02||Math.abs(gt)>.015,tilt=tl?a:0,key=tl?'':v.toFixed(4);if(key&&key===this.key)return;this.key=key;const x=this.x,K=this.K;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.c.width,this.c.height);x.setTransform(K,0,0,K,180*K,12*K);const near=LINE.find(l=>Math.abs(volAt(l)-v)<.004);pint(x,{vol:v,a:tilt,at:!tilt&&near?near:undefined,foam:mix(FOAM,24,d),t});this.tx.needsUpdate=true}
 }
 // ---- the G, very close, and what he scored
 export function gScore(S,snd){const c=document.createElement('canvas'),x=c.getContext('2d'),tx=tex(c);let t=0,n=0,said=0;const root=new T.Group,m=new T.Mesh(new T.PlaneGeometry(1,1),mat(tx));m.renderOrder=215;root.add(m);
@@ -89,7 +89,7 @@ export function gScore(S,snd){const c=document.createElement('canvas'),x=c.getCo
       rule(yM,A,'#ffffff',1);rule(yL,B,'#ff4d3d');const h=P*(ph?.036:.052),up=i?-1:1,le=i&&!ph,TX_=W*(ph?.97:le?.035:.965);
       tag('Split it here',TX_,yM+up*h*.86,h,'#ffffff',INK,!le,ss(1.6,1.8,t));tag('Anthony',TX_,yL-up*h*.86,h,'#ff4d3d','#fff',!le,ss(2.1,2.3,t));
       // the card
-      const q=t-2.7;if(q>0){const r=ss(0,.16,q),w=ph?W*.86:P*.60,hh=w*(ph?.40:.46),cx=ph?W/2:W-w/2-P*.045,cy=ph?P*.205:P*(i?.725:.70),roll=q<1.05,num=roll?String(Math.floor(((q*23.7)%1)*88)+10):TX[i][0],pop=roll?1:1+.22*Math.exp(-9*(q-1.05))*Math.cos((q-1.05)*20);
+      const q=t-2.3;if(q>0){const r=ss(0,.16,q),w=ph?W*.86:P*.60,hh=w*(ph?.40:.46),cx=ph?W/2:W-w/2-P*.045,cy=ph?P*.205:P*(i?.725:.70),roll=q<1.05,num=roll?String(Math.floor(((q*23.7)%1)*88)+10):TX[i][0],pop=roll?1:1+.22*Math.exp(-9*(q-1.05))*Math.cos((q-1.05)*20);
         if(roll&&q>said*.13){said++;snd('say')}if(!roll&&said<99){said=99;snd('ko')}
         x.save();x.translate(cx,cy);x.rotate(-.03);x.scale(r,r);x.fillStyle='#fdf4df';x.strokeStyle=INK;x.lineWidth=w*.016;x.beginPath();x.roundRect(-w/2,-hh/2,w,hh,w*.05);x.fill();x.stroke();x.fillStyle='#16306e';x.beginPath();x.roundRect(-w/2+w*.02,-hh/2+w*.02,w*.96,hh*.24,w*.035);x.fill();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font=F(hh*.17);x.fillText('G SCORE',0,-hh/2+w*.02+hh*.128);
         x.save();x.translate(0,hh*.045);x.scale(pop,pop);x.fillStyle=roll?INK:'#d8301f';x.font=F(hh*.40);const n1=x.measureText(num).width;x.font=F(hh*.22);const n2=x.measureText('/100').width;x.textAlign='left';x.font=F(hh*.40);x.fillText(num,-(n1+n2)/2-hh*.02,0);x.fillStyle=INK;x.font=F(hh*.22);x.fillText('/100',(n1-n2)/2+hh*.03,hh*.055);x.restore();
