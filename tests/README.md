@@ -33,5 +33,5 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 
 **Pictures**
 - `jam.mjs`, `film.mjs`, `crew.mjs`: any moment, film strips of Brad, everybody in the line
-- `talkshot.mjs`: any moment of a talk
+- `talkshot.mjs`, `skinshot.mjs`, `skinfield.mjs`: any moment of a talk, the same in the other outfit, and that outfit out in the park
 - `title.mjs`, `gplay.mjs`: the start screen over time, and right after Play

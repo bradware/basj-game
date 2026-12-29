@@ -59,13 +59,13 @@ export async function makeStage(G){
       const c=S.cur;if(c)c.step(dt,talking&&speaker==='o'?1:0);const p=S.props[S.gag];if(p&&S.shot==='g')p.step?.(dt,talking&&speaker==='o');for(const k in S.props)if(S.props[k].always?.()&&k!==S.gag)S.props[k].step(dt);
       S.extra?.(dt);
       // a cartoon lands with a bounce
-      if(p&&S.shot==='g'&&/^ant/.test(S.gag)&&!S.tw){S.pop+=dt;layProp(p);if(S.pop<.6){const q=Math.exp(-7*S.pop)*Math.cos(S.pop*22)*.09;p.root.scale.x*=1+q;p.root.scale.y*=1-q}}
+      if(p&&S.shot==='g'&&/^(ant|treM)/.test(S.gag)&&!S.tw){S.pop+=dt;layProp(p);if(S.pop<.6){const q=Math.exp(-7*S.pop)*Math.cos(S.pop*22)*.09;p.root.scale.x*=1+q;p.root.scale.y*=1-q}}
       if(S.tw)spin(dt);
       
       cam.left=-asp/2;cam.right=asp/2;cam.top=1;cam.bottom=0;cam.position.x=S.x;cam.position.y=0;cam.updateProjectionMatrix();cam.updateMatrixWorld();
       for(const k in bg){const m=bg[k];m.position.x=X(k);
         // the cartoon stands exactly where Anthony stood; for the other bits it is a cut to a new angle
-        const cutto=k==='g'&&!/^ant/.test(S.gag);m.scale.x=Math.abs(m.scale.x)*(cutto?-1:1);m.material.map.offset.x=.5-m.rp/2+(cutto?cl(.06,0,(1-m.rp)/2):0)}},
+        const cutto=k==='g'&&!/^(ant|treM)/.test(S.gag);m.scale.x=Math.abs(m.scale.x)*(cutto?-1:1);m.material.map.offset.x=.5-m.rp/2+(cutto?cl(.06,0,(1-m.rp)/2):0)}},
     // the panel slides over the game with a slanted edge
     draw(){if(!S.k)return;const e=ss(0,1,S.k),w=asp+.30,x0=S.x+asp/2+.02-w*e;cut.constant=-(x0+.12)+.0;const a=G.autoClear;G.autoClear=false;G.clearDepth();G.clippingPlanes=S.k<1?[cut]:EMPTY;if(S.k>=1)G.clear();G.render(scene,cam);G.clippingPlanes=EMPTY;G.autoClear=a},
     get full(){return S.k>=1},

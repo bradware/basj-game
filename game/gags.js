@@ -17,6 +17,8 @@ export function snake(order,behind,wide,ink){const root=new T.Group,N=110,rib=(o
       const[x,y]=c[N-1],[x0,y0]=c[N-6],an=Math.atan2(y-y0,x-x0),left=x-x0<0;const s=wide*3.15*(1+(fat-1)*1.3);head.scale.set(left?s:-s,s,1);const r=left?an-Math.PI:an;head.rotation.z=cl(((r+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI,-.8,.8)*.45+Math.sin(t*1.3)*.06;const cs=Math.cos(head.rotation.z),sn=Math.sin(head.rotation.z),d=(left?-1:1)*s*.33;head.position.set(x+cs*d,y+sn*d,0);
       const f=t%2.7,out=f<.5?Math.abs(Math.sin(f*18))*.7+.3:0;tongue.visible=out>0;const e=(left?-1:1)*(s*.49+s*.11*out);tongue.scale.set((left?1:-1)*s*.24*out,s*.08,1);tongue.position.set(x+cs*(d+e)-sn*(-s*.075),y+sn*(d+e)+cs*(-s*.075),0);tongue.rotation.z=head.rotation.z},head}}
 // ---- whole-body shots for talk mode
+// the snake on the Marlin: round his waist, from behind
+export const SN3=[[432,1100],[404,1040],[418,985],[462,955],[560,945],[690,950],[800,965],[885,992],[972,962],[1004,888],[958,828]];
 const jelly_=(p,n)=>{if(!p.jig)jelly(p,n,1)};
 export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(p.root);let t=0;return S.addProp(o.n,{root:g,p,tall:o.tall,top:o.top,dx:o.dx,dy:o.dy,w:o.w,k:o.k,on(){t=0;o.on?.(p)},step(dt,talk){t+=dt;const B=p.B;B.chest&&(B.chest.sy=1+Math.sin(t*1.7)*.005);o.step?.(p,t,talk,dt);p.show()},mouth(){const k=g.scale.x;return[g.position.x+o.m[0]*k,g.position.y+o.m[1]*k]}})};
   rig(mk.alt,{n:'abs',tall:{k:1.12,dy:-.40},k:1.52,dy:-.60,dx:.10,m:[.02,.92],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0)}});
@@ -24,6 +26,10 @@ export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(
   rig(mk.doua,{n:'absB',tall:{k:1.16,dy:-.44},k:1.56,dy:-.66,dx:.10,m:[-.04,.88],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0);p.B.chest.ty=-Math.abs(Math.sin(t*3.1))*4}});
   rig(mk.antA,{n:'antA',tall:{k:.665,dy:.108},k:.98,dy:-.03,dx:.12,m:[-.05,.80],w:1.5,on:p=>jelly_(p,'antA'),step(p,t,_,dt){p.B.head.r=Math.sin(t*9)*.02;p.B.chest.r=Math.sin(t*9+1)*.008;p.jig.step(dt,3)}});
   rig(mk.antB,{n:'antB',top:.985,tall:{k:.61,dy:.112},k:.96,dy:-.01,dx:.10,m:[-.155,.565],w:1.35,on:p=>jelly_(p,'antB'),step(p,t,_,dt){p.B.head.r=Math.sin(t*.9)*.015;p.root.rotation.z=Math.sin(t*2.2)*.012;p.jig.step(dt,2)}});
+  // the Marlin, from the cleats up, and his face behind the bars: a slow push in
+  const s3=snake(210.2,[.34,.60],.031,.0024);s3.root.traverse(m=>{if(m.material)m.material.depthTest=false});
+  rig(mk.treM,{n:'treM',tall:{k:.58,dy:.135,dx:-.016},k:.98,dy:-.02,dx:.12,m:[-.115,.80],w:1.3,step(p,t,_,dt){p.B.head.r=Math.sin(t*1.1)*.018;p.B.chest.r=Math.sin(t*.8+1)*.004;s3.step(dt,SN3.map(([x,y])=>p.pt(x,y)))}}).root.add(s3.root);
+  rig(mk.treH,{n:'treH',top:1.03,tall:{k:.75,dy:-.012},k:1.0,dy:-.06,dx:.12,m:[-.33,.50],w:1.3,step(p,t){const k=1+.07*ss(0,3.2,t);p.root.scale.setScalar(k);p.root.position.y=-.45*(k-1);p.B.head.r=Math.sin(t*.9)*.012;p.B.head.ty=Math.sin(t*1.7)*1.2}});
   rig(mk.ban,{n:'shoes',tall:{k:1.9,dy:.20},k:3.0,dy:.15,dx:.14,m:[-.13,.17],w:.75,step(p,t){p.B.root.r=0;p.root.position.x=Math.sin(t*1.3)*.002}});
   // the hat somebody put on Rei
   rig(mk.rei,{n:'hat',tall:{k:1.7,dy:-.93},k:2.5,dy:-1.62,dx:.12,m:[-.06,.86],w:.9,on(p){for(const q of p.parts)if(/shoe[LR]s$/.test(q.n))q.vis=false},step(p,t){p.B.head.r=Math.sin(t*.9)*.02+ss(.5,.8,t)*.05-ss(1.6,1.9,t)*.09;p.B.hairL&&(p.B.hairL.r=Math.sin(t*2)*.03)}});
