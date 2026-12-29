@@ -5,7 +5,7 @@ export const VOICES=1;
 // 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;
 // shown on the start screen while PREVIEW is 1, to tell one test version from the next
-export const BUILT='Dec 29, 5:03 PM';
+export const BUILT='Dec 29, 6:14 PM';
 // when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
 export const RYAN_TALKS=2;
 // 0: Brad has no voice, only a few bubbles where a joke needs his line. 1: his recordings play
@@ -50,7 +50,7 @@ export const LOOK={
   ant:{n:'a',ask:'Alternate skin',bye:1,l:[['o','Same guy. They just rounded up.',{t:2.8,jig:.95}],['b','Can I ask you something?'],['o','',{look:'b',g:'antB',t:3,jig:.6}],['b','I was gonna offer you an orange.'],['o','I know what you’re thinking. It’s real and it’s powerful.',{g:'antB',t:4.6,jig:1}],['o','Love you, buddy. Go say hey to the boys.',{t:3}]]},
   dou:{n:'alt',ask:'Alternate skin',l:[['o','There he is. The evening version.',{do:'hair'}],['o','This is the winter six-pack.',{g:'abs',t:3.4}],['o','You got a beer, though?',{do:'hair'}],['b','I thought you weren’t drinking.'],['o','I’m not.',{t:1.6}],['o','It’s for my butt.',{t:2.4}],['o','Just a sip, bro. Tilt it.',{g:'flip',t:3.8}],['b','Doug. There are families here.',{t:2.4}],['o','Is it hot in here or is it the turtleneck? It’s the turtleneck.',{do:'hair'}]]},
   // helmet: a cut to the eye black, close enough to read
-  tre:{n:'m',ask:'Alternate skin',l:[['o','Cabo Marlins. Number ten.',{t:2.8}],['b','What did you play?'],['o','Tall.',{g:'treH',t:2.2}],['o','There’s a movie about it. Salta.'],['o','I miss the helmet. It was so quiet in there.',{g:'treH'}],['o','',{g:'treH',t:1.6}]]}};
+  tre:{n:'m',ask:'Alternate skin',l:[['o','Cabo Marlins. Number ten.',{t:2.8}],['b','What position did you play?'],['o','They never told me.',{g:'treH',t:2.6}],['o','There’s a movie about it. Salta.'],['o','I miss the helmet. It was so quiet in there.',{g:'treH'}],['o','',{g:'treH',t:1.6}]]}};
 // keep talking and there is always more. Each entry is its own little ramble; they come up in a random order until all of them have been heard
 export const MORE={
   ant:[[['o','The poster calls me “Tiny Tony.”'],['o','That was before the move.',{t:2.6}]],
