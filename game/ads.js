@@ -1,6 +1,6 @@
 // The park behind Brad: ads on the fence, far apart, and one small thing at a time in the distance, with quiet in between.
 // Nothing in here can be bumped into. Few, far back and calm. The bar is DOUG, CALL YOUR BROTHERS and the giraffe.
-import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {OWN} from './own-sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';import {FAR} from './far-sheet.js';import {makeFar} from './far.js';import {LOOP} from './loop-sheet.js';import {makeLoops} from './loops.js';
+import * as T from './v/three.module.js';import {SHEET} from './sheet.js';import {OWN} from './own-sheet.js';import {ss} from './actor.js';import {folk} from './folk.js';import {FAR} from './far-sheet.js';import {makeFar} from './far.js';import {LOOP} from './loop-sheet.js';import {makeLoops} from './loops.js';import {SHOW} from './show-sheet.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,{sin,cos,abs,max,PI}=Math;
 //             picture, x, width. Never two on the screen
 const BANNERS=[['booty',6.72,1.9],['baldn',12.85,1.2],['gas',22.95,1.82],['biz',28.75,1.6],['keens',38.95,1.96],['oops',50.75,1.9],['chutes',57.2,1.8],['enron',69.45,1.9]];
@@ -9,7 +9,7 @@ const GOOSE=[[2.6,-15],[14.4,-12],[25.6,-10],[47.6,-6.4],[57.55,-4.6],[70.55,-1.
 // seconds of nothing between two things. On a wide screen there is room for more: shorter, and one in the sky and one on the grass may be there together. A phone shows one at a time
 const QUIET=[2.4,3.6];
 export function makeAds(X){
-  const{scene,ads,eggs,own,far:fm,loop:lm,crew,tall}=X;for(const t of[ads,eggs,own,fm,lm])t.anisotropy=8;const SH=[[SHEET.ads,ads],[SHEET.eggs,eggs],[OWN,own],[FAR,fm],[LOOP,lm]];
+  const{scene,ads,eggs,own,far:fm,loop:lm,show:sm,crew,tall}=X;for(const t of[ads,eggs,own,fm,lm,sm])t.anisotropy=8;const SH=[[SHEET.ads,ads],[SHEET.eggs,eggs],[OWN,own],[FAR,fm],[LOOP,lm],[SHOW,sm]];
   const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const[[W,H,P],map]=SH.find(q=>q[0][2][name]),[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
   // tied to the fence, between its posts and the benches in front
   for(const[n,x,w]of BANNERS){const m=pic(n,w,{x,z:-2.965,o:2.1,c:0xe9e1d8});m.position.y=1.36-m.h}
@@ -80,7 +80,7 @@ export function makeAds(X){
     jq+=dt;const q=jq,on=E(0,.35,q)*(1-E(LAST-.35,LAST,q)),fl=q<CUT?0:q<CUT+.09?1:q<CUT+.17?0:q<CUT+.24?1:q<CUT+.36?.15:1;scr[0].material.opacity=on*(q<.22&&q>.13?.35:1);scr[1].material.opacity=on*fl;
     for(const m of scr)m.visible=q<LAST&&m.material.opacity>.01;if(q>=LAST){jq=0;jw=12;rest=max(rest,2.5)}};
   const F=folk({pic,scene},far,UP),{short}=F,JD=X.judge,B2=makeFar({scene,pic,map:fm,hw,tall,sfx:X.sfx,tree:52.4});
-  const L=makeLoops({scene,map:lm,pic,bit,G,at,dog:mkDog,hw,tall,sfx:X.sfx,UP,far,fin:fin_,wake:wk,screen:{x:scr[0].position.x,y:scr[0].position.y+scr[0].h/2,w:scr[0].w,h:scr[0].h}});
+  const L=makeLoops({scene,map:lm,pic,bit,G,at,dog:mkDog,hw,tall,sfx:X.sfx,UP,far,fin:fin_,wake:wk,screen:{x:scr[0].position.x,y:scr[0].position.y+scr[0].h/2,w:scr[0].w,h:scr[0].h},JD});
   // all of them behind the scoreboard and the backstops
   for(const o of[crewD,roo,uf,be,pg,...F.all])o.traverse(m=>{if(m.isMesh)m.renderOrder-=10.6});
   // ---- from where, and what
@@ -96,9 +96,9 @@ export function makeAds(X){
   // ---- the goose only moves when nobody is looking
   const goose=pic('goose',.74,{x:GOOSE[0][0],z:GOOSE[0][1],o:1.15});let gk=0;
   return{pic,man:F.man,walk:F.walk,jumbo,screen:scr,get showing(){return jq},show(){jq=.001},get voted(){return vote},vote(){vote=1},goose,fly,loops:L,things:[crewD,roo,fin_,uf,pg,gi,fly,...F.all,...B2.all,...L.all],/* the groom is gone: here comes his car. The fight waits until it has honked */wed(){if(wed)return;wed=1;if(cur){old?.end();old=cur;old.k=1.7}start('car');tally('car')},get wedding(){return now==='car'&&cur&&!cur.honked||B2.flying},/* he runs to his car */get groom(){return B2.groom},get room(){return now==='short'?9.4:now==='judge'?4.6:5.2},get left(){return B2.up?4.5-B2.up:cur&&(abs(cx-x0)<8||/oran|kan|dou|dog|jud|chu/.test(now))?LONG[now]-went:0},get state(){return{done,gk,seen,qi,on:!!cur,was:old?.n,rest,now,went,...B2.on}},run(i){for(const c of[cur,old])c?.end();cur=old=null;start(NAMES[i]??i)},
-    step(dt,b,cx_,cam,on,fin,hold,auto){t+=dt;cx=cx_;vx=lx==null?0:(cx-lx)/dt;lx=cx;const T_=tall();
+    step(dt,b,cx_,cam,on,fin,hold,auto,title){t+=dt;cx=cx_;vx=lx==null?0:(cx-lx)/dt;lx=cx;const T_=tall();
       if(!hold){B2.still=jq>0;B2.out=tre.to!=null;B2.fall=wed&&!(now==='car'&&cur&&!cur.honked);B2.step(dt,cx)}
-      if(!hold){/* on its way out it no longer counts */const G_=[cur&&went<LONG[now]*(SKY[now]?.8:1)&&now,old&&LONG[old.n]>4.5&&old.k!==1.7&&old.n].filter(Boolean);L.step(dt,cx,{ground:G_.some(n=>!SKY[n]&&n!=='judge'&&n!=='giraffe'),sky:G_.some(n=>SKY[n])||B2.flying,show:jq>0,last:fin,trail:B2.flying})}
+      if(!hold){/* on its way out it no longer counts */const G_=[cur&&went<LONG[now]*(SKY[now]?.8:1)&&now,old&&LONG[old.n]>4.5&&old.k!==1.7&&old.n].filter(Boolean);L.step(dt,cx,{ground:G_.some(n=>!SKY[n]&&n!=='judge'&&n!=='giraffe'),sky:G_.some(n=>SKY[n])||B2.flying,show:jq>0,last:fin,trail:B2.flying,title});/* one saucer at a time */if(L.geese.busy)rest=max(rest,1.5)}
       if(fin){old?.end();old=null;if(cur&&(now!=='car'||!cur.step(dt))){cur.end();cur=null}for(const m of scr)m.visible=false;jq=0}
       else if(!hold){// during a close-up talk the park waits
         // the last one is still on its way out

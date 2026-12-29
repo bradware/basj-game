@@ -1,9 +1,9 @@
 // What never stops, one for each part of the walk: geese at soccer, a hot dog on its laps, a screensaver, a hawk with good hair, a fin and a goose who can't agree who is after whom.
 // All of it far back, none of it can be bumped into, and it steps aside when one of the bigger jokes has the lawn.
-import * as T from './v/three.module.js';import {ss as E} from './actor.js';import {LOOP} from './loop-sheet.js';
+import * as T from './v/three.module.js';import {ss as E} from './actor.js';import {LOOP} from './loop-sheet.js';import {makeGeese} from './geese.js';
 const {sin,cos,abs,max,min,exp,sign,PI}=Math,cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,C=0xf2e9dd;
-export function makeLoops({scene,map,pic,bit,G,at,dog,hw,tall,sfx,UP,far,fin,wake,screen}){
-  const pop=pic('honk',1.9,{z:far,o:-9.30,foot:0}),show=(o,v)=>{if(o.visible!==v)o.visible=v},all=[];pop.visible=false;
+export function makeLoops({scene,map,pic,bit,G,at,dog,hw,tall,sfx,UP,far,fin,wake,screen,JD}){
+  const show=(o,v)=>{if(o.visible!==v)o.visible=v},all=[];
   const put=(...l)=>{for(const o of l){scene.add(o);o.position.z=far;o.visible=false;all.push(o)}};
   // ---- a goose with legs, and a wing for special occasions. k: metres for one pixel of the drawing
   const goose=(o,k=.00272)=>{const g=G(),b=G(),legs=[.006,-.004].map(q=>bit('gleg',90,110,36,12,k,o+q)),w=bit('gwing',260,170,28,126,k,o+.008);b.add(bit('gbody',420,400,204,352,k,o),w);w.position.set(16*k,122*k,0);w.scale.x=-1;legs[0].position.x=-16*k;legs[1].position.x=30*k;g.add(...legs,b);for(const m of[...legs,...b.children])m.material.color.set(C);g.hip=86*k;
@@ -11,26 +11,8 @@ export function makeLoops({scene,map,pic,bit,G,at,dog,hw,tall,sfx,UP,far,fin,wak
     g.pose=(f,r,lean=0,wing=0,t=0,eat=0)=>{legs[0].rotation.z=sin(f)*.75*r;legs[1].rotation.z=-sin(f)*.75*r;legs[0].position.y=legs[1].position.y=0;b.position.y=0;b.rotation.z=-lean*r+sin(f)*.09*r-eat*(.52+.07*sin(t*9));w.visible=wing>.02;w.rotation.z=-.75+wing*(.75+sin(t*21)*.55);w.scale.y=.6+.4*wing};return g};
   const blob=(o,w)=>{const m=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({color:0x22300f,transparent:true,opacity:.30,depthWrite:false}));m.scale.set(w,w*.14,1);m.renderOrder=o;put(m);return m};
 
-  // ---- soccer. Everybody goes where the ball is. The keeper has seen something, and the last one is having lunch
-  const goal=pic('goal',2.75,{o:-9.66,c:C}),ball=pic('sball',.36,{o:-9.50,foot:0,c:C}),bs=blob(-9.70,.4),T5=[0,1,2,3].map(i=>{const g=goose(-9.62+i*.03);g.y0=[.20,.11,.03,-.06][i];g.off=[-.55,.62,-.95,.95][i];g.v0=[4.3,3.7,4.0,3.3][i];g.x=0;g.f=i*1.7;g.d=1;put(g);g.s=blob(-9.71,.85);return g}),keep=goose(-9.64),lunch=goose(-9.56);put(goal,ball,keep,lunch);const ls=blob(-9.71,.85);
-  // where the ball goes with every kick, in metres; the last one goes in
-  const KICK=[3.4,-2.6,2.9,-4.4,3.6,-1.9,2.2,0];let gx=null,bx=0,by=0,vx=0,vy=0,bz=0,k=0,st=0,se=0,cool=0,spin=0,sx=0;
-  const soccer=(dt,t,cx)=>{const X=tall()?-12.6:-16.2,on=cx-hw(far)<X+16.5;for(const m of[goal,ball,bs,keep,lunch,ls,...T5,...T5.map(g=>g.s)])show(m,on);if(!on){show(pop,false);return}
-    if(gx!==X){gx=X;bx=gx+5.5;T5.forEach((g,i)=>g.x=gx+7.5+i*1.1);k=st=se=0;vx=0}
-    goal.position.set(gx,UP+.04,far);se+=dt;cool-=dt;const lo=gx+3.1,hi=gx+(tall()?9.0:11.4);
-    if(st===0){bx+=vx*dt;vx*=exp(-1.25*dt);if(bx<lo){bx=lo;vx=abs(vx)*.4}if(bx>hi){bx=hi;vx=-abs(vx)*.4}
-      if(cool<0){const n=T5.reduce((a,b)=>abs(b.x-bx)<abs(a.x-bx)?b:a);if(abs(n.x-bx)<.62){let d=KICK[k++%KICK.length];if(!d){st=1;se=0;sx=bx;vx=0}else{if(bx+d>hi||bx+d<lo)d=-d;vx=d*1.3;vy=1.5+abs(d)*.35;cool=.95}}}}
-    else if(st===1){// very slowly
-      const u=cl(se/2.6,0,1);bx=mix(sx,gx+.25,1-Math.pow(1-u,1.7));vx=u<1?-2.2:0;if(u>=1){st=2;se=0}}
-    else if(st===2){vx=0;if(se>3.3){st=3;se=0;sx=bx;vy=5.6;keep.d=1}}
-    else{const u=cl(se/1.35,0,1);bx=mix(sx,gx+6.6,u);vx=4.5*(1-u);if(u>=1){st=0;se=0;cool=.7}}
-    vy-=9.5*dt;by+=vy*dt;if(by<0){by=0;vy=abs(vy)>1.1?-vy*.45:0}spin-=vx*dt/.18;ball.position.set(bx,UP+.17+by,far);ball.rotation.z=spin;bs.position.set(bx,UP+.01,far);
-    const yay=st===2?E(.05,.25,se)*(1-E(2.3,2.7,se)):0;
-    T5.forEach((g,i)=>{let to=st===2?g.x:bx+g.off*(st===1?1.5:.8),D=to-g.x,v=st===1?min(1.5,g.v0*.5):g.v0;const go=st===2?0:cl((abs(D)-.12)*2.4,0,1)*v;if(go>.25)g.d=sign(D);g.x+=sign(D)*min(abs(D),go*dt);g.r=mix(g.r||0,cl(go/2.6,0,1),1-exp(-9*dt));g.f+=dt*(5+go*2.7);const hop=yay*abs(sin(t*8.4+i*1.3))*.34;g.position.set(g.x,UP+g.y0+g.hip+abs(sin(g.f))*.06*g.r+hop,far);g.scale.x=g.d;g.pose(g.f,g.r,.34,yay,t+i);g.s.position.set(g.x,UP+g.y0+.01,far)});
-    // he turns round when it is over
-    const look=st===2&&se>1.05||st===3?1:-1;keep.position.set(gx-.35,UP+.10+keep.hip+(st===3&&se<.25?sin(se/.25*PI)*.18:0),far);keep.scale.x=look;keep.pose(0,0,0,0,t,look>0&&st===2?.38*E(1.5,2.0,se):0);keep.rotation.z=sin(t*1.3)*.02;
-    const lx=gx+(tall()?10.3:13.4);lunch.position.set(lx,UP+.05+lunch.hip,far);lunch.scale.x=t%19<9?1:-1;lunch.pose(0,0,0,0,t,E(0,.4,t%6.2)*(1-E(4.1,4.5,t%6.2)));ls.position.set(lx,UP+.06,far);
-    const e=st===2?se-.10:9,s=E(0,.10,e)*(1-E(.95,1.12,e));show(pop,s>.02);if(s>.02){pop.scale.setScalar(s*(1+.05*sin(e*30)));pop.position.set(gx+1.9,UP+2.35,far)}};
+  // ---- soccer, behind the start screen and all through the opening
+  const GS=makeGeese({scene,pic,bit,G,goose,blob,put,far,UP,hw,tall,sfx,JD});
 
   // ---- 26.2, and every time round there is one more dog
   const K=.0035,HD=G(),hb=G(),hl=[-9.541,-9.549].map(o=>{const s=bit('hshin',150,190,40,28,K,o),q=G(s),h=G(bit('hthigh',80,160,40,30,K,o+.001),q);q.position.y=-100*K;h.k=q;return h}),ha=[-9.535,-9.556].map(o=>bit('harm',170,150,30,28,K,o));hb.add(ha[1],bit('hdog',300,500,150,470,K,-9.54),ha[0]);ha[0].position.set(-66*K,232*K,0);ha[1].position.set(66*K,232*K,0);HD.add(...hl,hb);hl[0].position.x=-24*K;hl[1].position.x=26*K;HD.traverse(m=>m.material?.color.set(C));
@@ -68,8 +50,8 @@ export function makeLoops({scene,map,pic,bit,G,at,dog,hw,tall,sfx,UP,far,fin,wak
     if((d>0?X-3>cx+H:X+3<cx-H)||q>30){X=null;round++;pq=tall()?2.6:1.9;for(const m of[fin,wake,run,rs])show(m,false)}};
   const stop=l=>{for(const m of l)show(m,false)};let t=0;
   // ground, sky: one of the bigger jokes is there now. quiet: leave Rei alone. last: the fight is on
-  goal.name='goal';HD.name='hotdog';HK.name='hawk';run.name='run';sv.name='saver';
-  return{goose,all,get state(){return{lap,hot:hx!=null,round,fin:X!=null,hawk:hin,saver:sv.visible,goals:st}},step(dt,cx,{ground,sky,show:busy,last,trail}){t+=dt;const T_=tall(),lawn=!ground&&!(T_&&sky);
-    soccer(dt,t,cx);saver(dt,cx,!busy);hawk(dt,t,cx,!last&&!sky);
+  GS.goal.name='goal';HD.name='hotdog';HK.name='hawk';run.name='run';sv.name='saver';
+  return{goose,all,get state(){return{lap,hot:hx!=null,round,fin:X!=null,hawk:hin,saver:sv.visible}},geese:GS,step(dt,cx,{ground,sky,show:busy,last,trail,title}){t+=dt;const T_=tall(),lawn=!ground&&!(T_&&sky);
+    GS.step(dt,t,cx,title);saver(dt,cx,!busy);hawk(dt,t,cx,!last&&!sky);
     const at=last?cx>66:cx>11.9&&cx<24.2;if(at||hx!=null)race(dt,t,cx,at&&(last||lawn),last);
     if(!last&&cx>54.4&&cx<65.4||X!=null)chase(dt,t,cx,!last&&lawn&&!trail&&cx>54.4&&cx<65.4);if(last&&X!=null){X=null;stop([fin,wake,run,rs])}}}}
