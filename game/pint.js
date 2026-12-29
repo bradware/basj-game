@@ -47,7 +47,7 @@ export function pint(x,o){const a=o.a||0,dx=-Math.sin(a),dy=Math.cos(a),c=o.at??
   lit(-1,27,15,.62,34,430);if(!o.close)lit(-1,44,6,.40,60,300);lit(1,20,7,.45,330,575);
   // the ink
   wall(0,x,0,H,16);x.strokeStyle=INK;x.lineWidth=9;x.stroke();x.beginPath();x.ellipse(0,1,145,7,0,0,7);x.fillStyle='rgba(240,248,250,.55)';x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();x.restore()}
-const V0=volAt(FULL),LINE=[TOP,WY],VOL=LINE.map(volAt),tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t},mat=(map,o)=>new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,...o});
+const V0=volAt(FULL),V1=volAt(TOP),tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t},mat=(map,o)=>new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,...o});
 // ---- in his hand. want: 0 away, 1 held up, 2 to the mouth. F is his face, in the drawing's own measure (1000 to the unit)
 export class Mug{
   constructor(F,arm,snd){this.F=F;this.snd=snd;const K=1.3,c=this.c=document.createElement('canvas');c.width=360*K;c.height=670*K;this.x=c.getContext('2d');this.K=K;this.tx=tex(c);
@@ -58,9 +58,8 @@ export class Mug{
     const d=document.createElement('canvas');d.width=256;d.height=96;const y=d.getContext('2d');y.lineJoin='round';const M=()=>{y.beginPath();y.moveTo(14,52);y.bezierCurveTo(20,30,52,26,74,22);y.bezierCurveTo(92,8,116,16,128,26);y.bezierCurveTo(142,14,168,10,184,24);y.bezierCurveTo(212,26,238,34,243,54);y.bezierCurveTo(246,72,224,74,214,64);y.bezierCurveTo(200,76,184,70,174,58);y.bezierCurveTo(158,66,142,62,128,54);y.bezierCurveTo(112,64,94,64,82,56);y.bezierCurveTo(70,72,52,74,42,64);y.bezierCurveTo(28,76,10,68,14,52);y.closePath()};M();y.strokeStyle='#5b3524';y.lineWidth=7;y.stroke();y.fillStyle='#fff4da';y.fill();y.save();M();y.clip();y.fillStyle='#e9cc98';for(const[a,b,r]of[[44,66,13],[84,60,11],[128,58,12],[172,62,12],[214,66,13]]){y.beginPath();y.arc(a,b+3,r,0,7);y.fill()}y.fillStyle='#fffdf6';for(const[a,b,r]of[[60,36,7],[96,26,6],[156,28,7],[200,38,6],[30,50,4],[226,50,4],[128,38,4]]){y.beginPath();y.arc(a,b,r,0,7);y.fill()}y.restore();
     const s=new T.Mesh(new T.PlaneGeometry(.215,.0806),mat(tex(d)));s.renderOrder=202;s.visible=false;F.root.add(s);this.st=s;this.reset()}
   reset(){this.want=0;this.k=0;this.d=0;this.t=0;this.q=0;this.vol??=V0;this.foam=0;this.key='';this.gulp=0;this.root.visible=this.st.visible=false}
-  // the next go at it
-  fill(n=1){this.vol=n===2?VOL[0]:V0;this.key=''}
-  sip(n=1){this.want=2;this.q=0;this.g=0;this.v0=this.vol;this.v1=VOL[n-1]}
+  fill(){this.vol=V0;this.key=''}
+  sip(){this.want=2;this.q=0;this.g=0;this.v0=this.vol;this.v1=V1}
   // what the head does meanwhile: [lean, down, eyes shut, jaw]
   get head(){const d=this.d,b=this.gulp;return[.075*d,(-16-9*b)*d,d>.55,10*d]}
   step(dt){this.t+=dt;const t=this.t,F=this.F,M=F.p.B.head.M,pt=(x,y)=>[(M[0]*x+M[2]*y+M[4]-800)/1000,(1600-(M[1]*x+M[3]*y+M[5]))/1000];
@@ -73,25 +72,25 @@ export class Mug{
     this.root.visible=true;this.root.position.set(X+.10*(1-e),Y-1.25*(1-e)+Math.sin(t*1.55)*.003,0);this.root.rotation.z=a+.25*(1-e);
     const b=pt(850,611);this.st.visible=this.foam>0&&this.k>.02;this.st.position.set(b[0],b[1],0);this.st.rotation.z=-Math.atan2(M[1],M[0]);
     // the drawing only changes while he drinks; held up, the level is where it is
-    const tl=d>.02||Math.abs(gt)>.015,tilt=tl?a:0,key=tl?'':v.toFixed(4);if(key&&key===this.key)return;this.key=key;const x=this.x,K=this.K;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.c.width,this.c.height);x.setTransform(K,0,0,K,180*K,12*K);const near=LINE.find(l=>Math.abs(volAt(l)-v)<.004);pint(x,{vol:v,a:tilt,at:!tilt&&near?near:undefined,foam:mix(FOAM,24,d),t});this.tx.needsUpdate=true}
+    const tl=d>.02||Math.abs(gt)>.015,tilt=tl?a:0,key=tl?'':v.toFixed(4);if(key&&key===this.key)return;this.key=key;const x=this.x,K=this.K;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.c.width,this.c.height);x.setTransform(K,0,0,K,180*K,12*K);const near=Math.abs(V1-v)<.004?TOP:0;pint(x,{vol:v,a:tilt,at:!tilt&&near?near:undefined,foam:mix(FOAM,24,d),t});this.tx.needsUpdate=true}
 }
 // ---- the G, very close, and what he scored
 export function gScore(S,snd){const c=document.createElement('canvas'),x=c.getContext('2d'),tx=tex(c);let t=0,n=0,said=0;const root=new T.Group,m=new T.Mesh(new T.PlaneGeometry(1,1),mat(tx));m.renderOrder=215;root.add(m);
-  const F=(px,w=800)=>`${w===800?'italic 800':'600'} ${px}px ${w===800?"'Barlow Condensed'":'Barlow'},sans-serif`,TX=[['12','Off by half a G.'],['9','Off by the other half.']];
+  const F=(px,w=800)=>`${w===800?'italic 800':'600'} ${px}px ${w===800?"'Barlow Condensed'":'Barlow'},sans-serif`;
   const tag=(s,X,Y,h,bg,fg,r,k)=>{if(k<=0)return;x.save();x.translate(X,Y);x.scale(k,k);x.font=F(h*.70);const w=x.measureText(s).width+h*.7;x.fillStyle=bg;x.strokeStyle=INK;x.lineWidth=h*.10;x.beginPath();x.roundRect(r?-w:0,-h/2,w,h,h*.2);x.fill();x.stroke();x.fillStyle=fg;x.textBaseline='middle';x.fillText(s,(r?-w:0)+h*.35,h*.05);x.restore()};
   return S.addProp('gee',{root,dx:0,dy:0,w:99,on(){t=0;said=0},mouth(){return[root.position.x,.5]},step(dt){t+=dt;const asp=S.asp,ph=S.tall,P=Math.min(900,innerHeight*Math.min(2,devicePixelRatio||1)),W=Math.round(P*asp);if(c.width!==W||c.height!==P){c.width=W;c.height=P;tx.dispose()}
-      const i=S.go2?1:0,L=LINE[i],mid=TOP+CAP/2,k=root.scale.x||1;m.scale.set(asp/k,1/k,1);m.position.set(-(root.position.x-(asp+.32))/k,(.5-root.position.y)/k,0);
+      const L=TOP,mid=TOP+CAP/2,k=root.scale.x||1;m.scale.set(asp/k,1/k,1);m.position.set(-(root.position.x-(asp+.32))/k,(.5-root.position.y)/k,0);
       // push in on the letter
       const z=ss(.35,1.35,t),s0=ph?.00118:.00142,s1=ph?.0035:.0078,s=s0*Math.pow(s1/s0,z),gx=-WW/2+48*KW*.52,fx=mix(0,gx,z),fy=mix(H/2,mid,z),X0=mix(.5,ph?.40:.30,z)*W,Y0=mix(ph?.44:.47,ph?.45:.42,z)*P,k_=s*P;
-      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,P);x.setTransform(k_,0,0,k_,X0-fx*k_,Y0-fy*k_);pint(x,{at:L,vol:VOL[i],t,close:z});x.setTransform(1,0,0,1,0,0);
+      x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,P);x.setTransform(k_,0,0,k_,X0-fx*k_,Y0-fy*k_);pint(x,{at:L,vol:V1,t,close:z});x.setTransform(1,0,0,1,0,0);
       const yL=Y0+(L-fy)*k_,yM=Y0+(mid-fy)*k_,l=P*.008,A=ss(1.35,1.75,t),B=ss(1.85,2.2,t);
       const rule=(y,k,col,dash)=>{if(k<=0)return;x.lineCap='butt';for(const[w,s]of[[l*2.2,INK],[l,col]]){x.setLineDash(dash?[P*.034,P*.018]:[]);x.lineWidth=w;x.strokeStyle=s;x.beginPath();x.moveTo(0,y);x.lineTo(W*k,y);x.stroke()}x.setLineDash([])};
-      rule(yM,A,'#ffffff',1);rule(yL,B,'#ff4d3d');const h=P*(ph?.036:.052),up=i?-1:1,le=i&&!ph,TX_=W*(ph?.97:le?.035:.965);
-      tag('Split it here',TX_,yM+up*h*.86,h,'#ffffff',INK,!le,ss(1.6,1.8,t));tag('Anthony',TX_,yL-up*h*.86,h,'#ff4d3d','#fff',!le,ss(2.1,2.3,t));
+      rule(yM,A,'#ffffff',1);rule(yL,B,'#ff4d3d');const h=P*(ph?.036:.052),TX_=W*(ph?.97:.965);
+      tag('Split it here',TX_,yM+h*.86,h,'#ffffff',INK,1,ss(1.6,1.8,t));tag('Anthony',TX_,yL-h*.86,h,'#ff4d3d','#fff',1,ss(2.1,2.3,t));
       // the card
-      const q=t-2.3;if(q>0){const r=ss(0,.16,q),w=ph?W*.86:P*.60,hh=w*(ph?.40:.46),cx=ph?W/2:W-w/2-P*.045,cy=ph?P*.205:P*(i?.725:.70),roll=q<1.05,num=roll?String(Math.floor(((q*23.7)%1)*88)+10):TX[i][0],pop=roll?1:1+.22*Math.exp(-9*(q-1.05))*Math.cos((q-1.05)*20);
+      const q=t-2.3;if(q>0){const r=ss(0,.16,q),w=ph?W*.86:P*.60,hh=w*(ph?.40:.46),cx=ph?W/2:W-w/2-P*.045,cy=ph?P*.205:P*.70,roll=q<1.05,num=roll?String(Math.floor(((q*23.7)%1)*88)+10):'12',pop=roll?1:1+.22*Math.exp(-9*(q-1.05))*Math.cos((q-1.05)*20);
         if(roll&&q>said*.13){said++;snd('say')}if(!roll&&said<99){said=99;snd('ko')}
         x.save();x.translate(cx,cy);x.rotate(-.03);x.scale(r,r);x.fillStyle='#fdf4df';x.strokeStyle=INK;x.lineWidth=w*.016;x.beginPath();x.roundRect(-w/2,-hh/2,w,hh,w*.05);x.fill();x.stroke();x.fillStyle='#16306e';x.beginPath();x.roundRect(-w/2+w*.02,-hh/2+w*.02,w*.96,hh*.24,w*.035);x.fill();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font=F(hh*.17);x.fillText('G SCORE',0,-hh/2+w*.02+hh*.128);
         x.save();x.translate(0,hh*.045);x.scale(pop,pop);x.fillStyle=roll?INK:'#d8301f';x.font=F(hh*.40);const n1=x.measureText(num).width;x.font=F(hh*.22);const n2=x.measureText('/100').width;x.textAlign='left';x.font=F(hh*.40);x.fillText(num,-(n1+n2)/2-hh*.02,0);x.fillStyle=INK;x.font=F(hh*.22);x.fillText('/100',(n1-n2)/2+hh*.03,hh*.055);x.restore();
-        if(!roll){x.globalAlpha=ss(1.15,1.35,q);x.textAlign='center';x.fillStyle=INK;x.font=F(hh*.135,600);x.fillText(TX[i][1],0,hh*.355)}x.restore()}
+        if(!roll){x.globalAlpha=ss(1.15,1.35,q);x.textAlign='center';x.fillStyle=INK;x.font=F(hh*.135,600);x.fillText('Off by half a G.',0,hh*.355)}x.restore()}
       tx.needsUpdate=true}})}

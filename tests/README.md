@@ -19,7 +19,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `talk.mjs`, `twirl.mjs`, `early.mjs`, `back.mjs`, `back2.mjs`: the close-up talks and changing outfits
 - `still.mjs`, `runin.mjs`: the hints when nobody moves, and running through the opening joke
 - `geese.mjs`: the geese's match on the start screen, and pressing Play in the middle of it
-- `antpint.mjs`: Anthony splitting the G in the middle of his talk
+- `antpint.mjs`: Anthony's pint and sandwich in the middle of his talk
 - `huh.mjs`, `huhflick.mjs`: his face when the score doesn't add up
 - `camjump.mjs`: the camera goes straight to a guy when his talk starts
 - `dougloud.mjs`: how loud a guy's voice is next to the music (uses `mixprobe.js`)
@@ -33,4 +33,5 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 
 **Pictures**
 - `jam.mjs`, `film.mjs`, `crew.mjs`: any moment, film strips of Brad, everybody in the line
+- `talkshot.mjs`: any moment of a talk
 - `title.mjs`, `gplay.mjs`: the start screen over time, and right after Play
