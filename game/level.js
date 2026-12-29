@@ -1,6 +1,6 @@
 // Where everything stands (metres from the start), and what gets said. Lines come from the approved scripts unless marked new.
 export const END=72;
-// the recorded voices: 0 is off, 1 plays the recordings in vo/ (made by voicepack.py). Stays 0 until the voices and the lines are approved
+// the recorded voices: 0 is off, 1 plays the recordings in assets/voices/. Stays 0 until the voices and the lines are approved
 export const VOICES=1;
 // 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;

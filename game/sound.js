@@ -1,37 +1,38 @@
 // ---------------------------------------------------------------------------------------------
-// SONGS AND SOUND EFFECTS. They all live in the folder au/, next to this file.
+// SONGS AND SOUND EFFECTS. They all live in the folder assets/, next to this file.
 //
-// Two songs are NOT in this repo, because they are commercial recordings:
-//   au/jam.mp3      the Space Jam song. Plays first
-//   au/heroes.mp3   "Heroes". Plays second, then the first one again
-// The game runs fine without them, there is just no music until the last fight.
-// To hear music while you walk, put two mp3s of your own there under exactly those names.
+// assets/songs/
+//   song-1.mp3    plays first, from the start screen on
+//   song-2.mp3    plays second, then song-1 again, until the last fight
+//   fight.mp3     the last fight
+//   win.mp3       when you win the fight, and again on the win screen
+//   luxury.mp3    the jet
+// assets/sounds/
+//   the short ones: kicks, cheers, the banjo, the ferry and so on, see REC below
 //
-// These were made for the game and are in the repo:
-//   au/fight.mp3    the last fight
-//   au/win.mp3      when you win the fight, and again on the win screen
-//   au/luxury.mp3   the jet
-//   the short ones  kicks, cheers, the banjo, the ferry and so on, see REC below
+// song-1 and song-2 belong to other people, so they are only in this repo while it is private.
+// The game also runs without them, there is just no music until the last fight. Two mp3s of your
+// own under those names work too. Everything else was made for the game.
 // ---------------------------------------------------------------------------------------------
 // Music from the movie and small sound effects made on the spot. Most browsers keep it all silent until the first tap or key.
 // 'playback' below: an iPhone with its ring switch on silent mutes sound made this way, unless the page says that it plays media, like a video.
 import {later} from './line.js';const SOON=/kick|down|whip/;
-let C=null,out,mus,fx,src=null,bufs={},cur=0,playing=false,token=0;const LIST=['au/jam.mp3','au/heroes.mp3'];
+let C=null,out,mus,fx,src=null,bufs={},cur=0,playing=false,token=0;const LIST=['assets/songs/song-1.mp3','assets/songs/song-2.mp3'];
 // every visit starts with the sound and the voices on. Switched off, they stay off until the page is closed
 const read=(k,d)=>{try{return sessionStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}};
 // tunes made for the game: file, where the loop starts and ends in seconds. And what plays if one can't be loaded
-const OWN={fight:['au/fight.mp3',.154,38.554],win:['au/win.mp3',.154,32.154],lux:['au/luxury.mp3',.154,21.0236]},OLD={fight:0,win:1};
+const OWN={fight:['assets/songs/fight.mp3',.154,38.554],win:['assets/songs/win.mp3',.154,32.154],lux:['assets/songs/luxury.mp3',.154,21.0236]},OLD={fight:0,win:1};
 // recorded effects: files (one is picked, never the same twice in a row) and how loud. Until they are loaded the ones made on the spot below do the job
 const REC={kick:[['kick1','kick2','kick3','kick4'],.95],ko:[['ko'],1.1],down:[['fall'],.9],whip:[['whoosh'],.7],crowd:[['cheer'],.8],hooray:[['cheer'],.30],kiss:[['kiss'],.9],clang:[['pan'],.85],bwong:[['twang'],1],jet:[['jet'],.75],touchdown:[['touchdown'],.8],scratch:[['scratch'],.75],ferry:[['ferry'],.75],gull:[['gull'],.9]},rec={},prev={};let hush=0;
 export const A={music:read('basj-music','1')==='1',sfx:read('basj-sfx','1')==='1',voice:read('basj-voice','1')==='1',get ctx(){return C},get heard(){return src&&C?.state==='running'?C.currentTime-A.t0:0},
   wake(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;try{navigator.audioSession.type='playback'}catch{}C=new K;out=C.createDynamicsCompressor();out.connect(C.destination);mus=C.createGain();mus.gain.value=0;mus.connect(out);fx=C.createGain();fx.gain.value=.9;fx.connect(out)}if(C.state!=='running'&&!document.hidden)C.resume()?.catch?.(()=>{})},
   get(u){return bufs[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).catch(e=>{delete bufs[u];throw e})},
   // the effects are small: all of them, as soon as there is sound. The songs for the ending come when the ending is near
-  prep(){if(!C||A.ready)return;A.ready=1;for(const k in REC)for(const n of REC[k][0])later(SOON.test(k)?1.2:20,()=>A.get(`au/${n}.mp3`)).then(b=>rec[n]=b).catch(e=>console.warn('sound',e))},
+  prep(){if(!C||A.ready)return;A.ready=1;for(const k in REC)for(const n of REC[k][0])later(SOON.test(k)?1.2:20,()=>A.get(`assets/sounds/${n}.mp3`)).then(b=>rec[n]=b).catch(e=>console.warn('sound',e))},
   songs(){if(C)for(const k in OWN)A.get(OWN[k][0]).catch(()=>{delete bufs[OWN[k][0]]})},
   // the start screen: the same songs, quietly. They begin by themselves where the browser allows it, otherwise with the first tap or key
   menu(){if(!A.music){A.low=1;return}A.play(0,1);if(document.hidden)C?.suspend()?.catch?.(()=>{})},
-  // Space Jam first, then Heroes, then round again. Started right after the start screen came on, the song just gets louder
+  // The first song, then the second, then round again. Started right after the start screen came on, the song just gets louder
   async play(from=0,low=0){A.wake();if(!C)return;if(!low){A.prep();if(A.low&&playing&&!from&&!cur&&(!src||C.currentTime-A.t0<8)){A.low=0;A.level();return}}A.halt();A.low=low;for(const k in OWN)if(k!=='win')delete bufs[OWN[k][0]];playing=true;cur=from;A.level();const me=++token;const next=async()=>{try{const b=await A.get(LIST[cur]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.connect(mus);s.onended=()=>{if(me===token){cur=(cur+1)%LIST.length;next()}};s.start();src=s;A.t0=C.currentTime;/* the next song is a big file: ask for it near the end of this one */clearTimeout(A.nx);A.nx=setTimeout(()=>{if(me===token&&!A.low)later(21,()=>A.get(LIST[(cur+1)%LIST.length])).catch(()=>{})},Math.max(0,b.duration-40)*1000)}catch(e){console.warn('music',e)}};next()},
   // a tune of its own for one part of the game: round and round until the next cue. Without a recording the old songs do the job
   async cue(n){if(n==null){A.halt();hush=1;return}if(typeof n==='number')return A.play(n);const q=OWN[n];if(!q)return OLD[n]==null?0:A.play(OLD[n]);A.wake();if(!C)return;A.halt();playing=true;A.level();for(const u of LIST)delete bufs[u];const me=++token;try{const b=await A.get(q[0]);if(me!==token)return;const s=C.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=q[1]||0;s.loopEnd=q[2]||b.duration;s.connect(mus);s.start();src=s}catch(e){console.warn('music',e);delete bufs[q[0]];if(me===token&&OLD[n]!=null)A.play(OLD[n])}},

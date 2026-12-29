@@ -1,31 +1,24 @@
 // ---------------------------------------------------------------------------------------------
-// VOICES. They all live in the folder vo/, next to this file.
+// VOICES. They all live in the folder assets/voices/, next to this file, named after who talks.
 //
-// None of them are in this repo, because they are made from the voices of real people.
-// Without them the game runs the same, with speech bubbles only. The website uses these files:
-//   vo/index.json   the list: which file, and which part of it, belongs to which speech bubble
-//   Anthony         ant1-c14548.mp3  ant2-d9f80a.mp3  ant3-ecd2f0.mp3
-//                   ant4-d58176.mp3  ant5-aa1587.mp3  ant6-674ad1.mp3
-//   Lachie          lac1-a340d8.mp3  lac2-5c03e0.mp3  lac3-786815.mp3
-//                   lac4-fbd78c.mp3  lac5-f97919.mp3
-//   Rei             rei1-e7ff2c.mp3  rei2-f27284.mp3  rei3-402e4d.mp3
-//                   rei4-13390b.mp3  rei5-36ab69.mp3
-//   Banjo Guy       ban1-9b54b2.mp3  ban2-b5de9c.mp3
-//   Doug            dou1-40a207.mp3  dou2-9f88aa.mp3  dou3-4cf585.mp3
-//                   dou4-35511e.mp3  dou5-5faf2d.mp3  dou6-736683.mp3
-//                   dou7-04a11f.mp3
-//   Trevor          tre1-4df21f.mp3  tre2-979d5b.mp3  tre3-2e8f97.mp3
-//                   tre4-36f4d3.mp3  tre5-25b803.mp3
-//   the camera man  vid1-6278fc.mp3  vid2-fc1a1e.mp3  vid3-07a610.mp3
-//                   vid4-025156.mp3  vid5-55fef6.mp3
-// Tripp and Brad have no recordings.
+//   index.json      the list: which file, and which part of it, belongs to which speech bubble
+//   Anthony         anthony-1.mp3 to 6
+//   Lachie          lachie-1.mp3 to 5
+//   Rei             rei-1.mp3 to 5
+//   Banjo Guy       banjo-guy-1.mp3 to 2
+//   Doug            doug-1.mp3 to 7
+//   Trevor          trevor-1.mp3 to 5
+//   Ryan            ryan-1.mp3 to 5
 //
-// Each file holds many lines in a row, the ones you hear first at the front. The letters after
-// the dash change whenever a recording does, so that browsers never play an old one.
+// Tripp and Brad have no recordings. Ryan is the camera man, his voice is made up.
+// Each file holds many lines in a row, the ones you hear first at the front.
+//
+// The others are the voices of real people, so all of them are only in this repo while it is private.
+// The game also runs without them, with speech bubbles only.
 // ---------------------------------------------------------------------------------------------
 // The guys' own voices: one recording per bubble. Off while VOICES in level.js is 0. A bubble without a recording is silent and keeps its normal timing.
 import {A} from './sound.js';import {later} from './line.js';import {VOICES,RYAN_TALKS,BRAD_TALKS,CREW} from './level.js';
-const DIR='vo/',LOUD=[.92,.5],KEEP=14,key=s=>typeof s==='string'?s:s[0];
+const DIR='assets/voices/',LOUD=[.92,.5],KEEP=14,key=s=>typeof s==='string'?s:s[0];
 let index=null,list=null,wait=null;const pack={},ready=new Map,live=[null,null],buf=new Uint8Array(512);
 const get_=(u,f,cache='default')=>fetch(DIR+u,{cache}).then(r=>{if(!r.ok)throw Error(DIR+u);return r[f]()}),grab=(u,f,c)=>get_(u,f,c).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>get_(u,f,c)));
 // a guy's recordings come in a few files, what he says first at the front, and a line can be used as soon as its part is there.

@@ -1,63 +1,75 @@
 #!/usr/bin/env python3
 """Brings the newest live version of the game and the website into this repo.
 
-usage: python3 repo-tools/copy-in.py [project folder]     (default /mnt/project-files/BASJ-Game-Claude)
+usage: python3 repo-tools/copy-in.py [--audio | --no-audio] [project folder]
+       (default folder /mnt/project-files/BASJ-Game-Claude)
 
-This repo is public, so a game or website file only goes in if bigapplesportsjam.com already serves
-the same file. If the project folder is ahead of the website, nothing is copied: put the new
-version on the website first. The project folder is only read. Nothing is committed or pushed.
+A game or website file only goes in if bigapplesportsjam.com already serves the same file. If the
+project folder is ahead of the website, nothing is copied: put the new version on the website first.
+The project folder is only read. Nothing is committed or pushed.
 
-It also writes the comments at the top of game/sound.js and game/voice.js that say which songs and
-voices are left out and what their files are called.
+All sound goes into game/assets/, with plainer names than on the website, and the code is changed to
+match. The comments at the top of game/sound.js and game/voice.js, which say what is what, come from here.
+
+--audio     also takes song-1, song-2 and the voices. Refuses while anybody can see the repo.
+--no-audio  leaves them out, and takes them away if they are there. They stay in the repo's history!
+Without either, it goes on the way the repo is now.
 """
+import http.client
 import json
 import os
 import re
 import struct
+import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/BASJ-Game-Claude'
+FLAGS = [a for a in sys.argv[1:] if a.startswith('--')]
+SRC = next((a for a in sys.argv[1:] if a not in FLAGS), '/mnt/project-files/BASJ-Game-Claude')
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADDRESS = 'https://github.com/bradware/basj-game'
+if set(FLAGS) - {'--audio', '--no-audio'}:
+    sys.exit(__doc__)
 SITE = 'https://bigapplesportsjam.com/'
 
-# commercial songs: they play on the website, but don't belong in a public repo
-SONGS = {'au/jam.mp3', 'au/heroes.mp3'}
-SONG_NOTE = '''\
+SOUND_NOTE = '''\
 // ---------------------------------------------------------------------------------------------
-// SONGS AND SOUND EFFECTS. They all live in the folder au/, next to this file.
+// SONGS AND SOUND EFFECTS. They all live in the folder assets/, next to this file.
 //
-// Two songs are NOT in this repo, because they are commercial recordings:
-//   au/jam.mp3      the Space Jam song. Plays first
-//   au/heroes.mp3   "Heroes". Plays second, then the first one again
-// The game runs fine without them, there is just no music until the last fight.
-// To hear music while you walk, put two mp3s of your own there under exactly those names.
+// assets/songs/
+//   song-1.mp3    plays first, from the start screen on
+//   song-2.mp3    plays second, then song-1 again, until the last fight
+//   fight.mp3     the last fight
+//   win.mp3       when you win the fight, and again on the win screen
+//   luxury.mp3    the jet
+// assets/sounds/
+//   the short ones: kicks, cheers, the banjo, the ferry and so on, see REC below
 //
-// These were made for the game and are in the repo:
-//   au/fight.mp3    the last fight
-//   au/win.mp3      when you win the fight, and again on the win screen
-//   au/luxury.mp3   the jet
-//   the short ones  kicks, cheers, the banjo, the ferry and so on, see REC below
+// song-1 and song-2 belong to other people, so they are only in this repo while it is private.
+// The game also runs without them, there is just no music until the last fight. Two mp3s of your
+// own under those names work too. Everything else was made for the game.
 // ---------------------------------------------------------------------------------------------
 '''
 VOICE_NOTE = '''\
 // ---------------------------------------------------------------------------------------------
-// VOICES. They all live in the folder vo/, next to this file.
+// VOICES. They all live in the folder assets/voices/, next to this file, named after who talks.
 //
-// None of them are in this repo, because they are made from the voices of real people.
-// Without them the game runs the same, with speech bubbles only. The website uses these files:
-//   vo/index.json   the list: which file, and which part of it, belongs to which speech bubble
+//   index.json      the list: which file, and which part of it, belongs to which speech bubble
 {files}
-// {silent} no recordings.
 //
-// Each file holds many lines in a row, the ones you hear first at the front. The letters after
-// the dash change whenever a recording does, so that browsers never play an old one.
+// {silent} no recordings. Ryan is the camera man, his voice is made up.
+// Each file holds many lines in a row, the ones you hear first at the front.
+//
+// The others are the voices of real people, so all of them are only in this repo while it is private.
+// The game also runs without them, with speech bubbles only.
 // ---------------------------------------------------------------------------------------------
 '''
+# who is who in the game's code, and what their files are called here. First names only
 WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou': 'Doug', 'tre': 'Trevor',
-       'tri': 'Tripp', 'vid': 'the camera man', 'bra': 'Brad'}
+       'vid': 'Ryan', 'tri': 'Tripp', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
 TESTS = '''back back2 crew ctx early fight fightt film full jam jump keys kicks notch odd person prog replay
            runin safari skip snd songs still talk taps thumb touch trip ttl twirl yell'''.split()
@@ -80,12 +92,17 @@ def read(*path):
 def online(path):
     """the file as the website serves it, or None if it isn't there"""
     ask = urllib.request.Request(SITE + path, headers={'User-Agent': 'copy-in'})
-    try:
-        return urllib.request.urlopen(ask, timeout=60).read()
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        raise
+    for wait in (1, 3, 9, None):
+        try:
+            return urllib.request.urlopen(ask, timeout=60).read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise
+        except (OSError, http.client.HTTPException):       # the connection dropped
+            if not wait:
+                raise
+            time.sleep(wait)
 
 
 def bare(path, b):
@@ -127,6 +144,16 @@ def same(path, a, b):
     return a == b or a is not None and b is not None and bare(path, a) == bare(path, b)
 
 
+# with or without the songs and voices
+audio = '--audio' in FLAGS or '--no-audio' not in FLAGS and os.path.exists(os.path.join(REPO, 'game/assets/voices/index.json'))
+if audio:
+    try:
+        urllib.request.urlopen(urllib.request.Request(ADDRESS, headers={'User-Agent': 'copy-in'}), timeout=60)
+        sys.exit('Anybody can see the repo right now, so the songs and voices must not go in. Nothing was copied')
+    except urllib.error.HTTPError as e:
+        if e.code != 404:       # 404 is what a private repo says to a stranger
+            raise
+
 files, ahead, not_online = {}, [], []
 
 # the game: the page points at the folder that holds the live version
@@ -135,9 +162,15 @@ base = re.search(rb'<base href="/([^"]+)">', page)
 if not base:
     sys.exit('The game page on the website looks different than expected, nothing was copied')
 live = base[1].decode()
+# the two songs, in the order they play, and the tunes for the ending. The rest of au/ are effects
+code = online(live + 'sound.js').decode()
+songs = re.findall(r"au/[\w-]+\.mp3", re.search(r'\bLIST=\[(.*?)\]', code)[1])
+tunes = re.findall(r"au/[\w-]+\.mp3", re.search(r'\bOWN=\{(.*?)\}', code)[1])
+if len(songs) != 2 or len(tunes) != 3:
+    sys.exit('sound.js lists other songs than expected: change SOUND_NOTE and this check. Nothing was copied')
 jam = os.path.join(SRC, 'jam-src/jam')
 names = sorted(os.path.relpath(os.path.join(at, n), jam) for at, _, ns in os.walk(jam + '/') for n in ns)
-names = [n for n in names if n not in SONGS and n != 'index.html']
+names = [n for n in names if (audio or n not in songs) and n != 'index.html']
 with ThreadPoolExecutor(12) as pool:
     served = dict(zip(names, pool.map(lambda n: online(live + n), names)))
     ours = dict(zip(names, pool.map(lambda n: read('jam-src/jam', n), names)))
@@ -150,7 +183,7 @@ for name, there in served.items():
     here = ours.get(name) or read('jam-src/jam', name)
     if there is None:
         not_online.append(name)
-    elif not same(name, there, here):
+    elif name not in songs and not same(name, there, here):       # those two carry other file info on the website
         ahead.append('game/' + name)
     else:
         files['game/' + name] = bare(name, there) if name == 'index.html' else there
@@ -169,20 +202,76 @@ for name in sorted({n.decode() for n in re.findall(rb'art/[\w.-]+|favicon\.ico',
 if ahead:
     sys.exit('Not the same on the website, so nothing was copied:\n  ' + '\n  '.join(ahead))
 
-# say in the code which sound files are left out. The names of the voice files come from the live list
+# the voices. They only exist on the website in the shape the game needs
 voices = json.loads(online(live + 'vo/index.json') or b'{}')
-lines = []
+recordings, lines = {}, []
 for who, label in WHO.items():
-    names = [name for name, _ in voices.get(who, {}).get('f', [])]
-    for i in range(0, len(names), 3):
-        lines.append(f'//   {label if not i else "":<15} ' + '  '.join(names[i:i + 3]))
+    mine = []
+    for i, part in enumerate(voices.get(who, {}).get('f', []), 1):
+        mine.append(f'{label.lower().replace(" ", "-")}-{i}.mp3')
+        recordings[mine[-1]], part[0] = part[0], mine[-1]
+    if mine:
+        lines.append(f'//   {label:<15} {mine[0]}' + (f' to {len(mine)}' if len(mine) > 1 else ''))
+if set(voices) - set(WHO):
+    sys.exit('Somebody new talks on the website: add them to WHO. Nothing was copied')
 silent = [label for who, label in WHO.items() if who not in voices]
 silent = ' and '.join(silent) + (' have' if len(silent) > 1 else ' has') if silent else 'Nobody has'
-files['game/sound.js'] = SONG_NOTE.encode() + files['game/sound.js']
+if audio and voices:
+    files['game/assets/voices/index.json'] = json.dumps(voices, ensure_ascii=False, separators=(',', ':')).encode()
+    with ThreadPoolExecutor(8) as pool:
+        for name, there in zip(recordings, pool.map(lambda n: online(live + 'vo/' + n), recordings.values())):
+            if there is None:
+                sys.exit(f'{name} is missing on the website, nothing was copied')
+            files['game/assets/voices/' + name] = there
+
+# all sound moves to assets/, and the code has to look for it there
+moved = {name: f'assets/songs/song-{i}.mp3' for i, name in enumerate(songs, 1)}
+moved |= {name: name.replace('au/', 'assets/songs/') for name in tunes}
+for path in [p for p in files if p.startswith('game/au/')]:
+    name = path.removeprefix('game/')
+    files['game/' + moved.get(name, name.replace('au/', 'assets/sounds/'))] = files.pop(path)
+
+
+def change(path, pairs):
+    text = files[path].decode()
+    for old, new in pairs:
+        text, times = re.subn(old, lambda _: new, text)
+        if times != 1:
+            sys.exit(f'{path} looks different than expected ({old} is there {times} times), nothing was copied')
+    files[path] = text.encode()
+
+
+change('game/sound.js', [(re.escape(f"'{old}'"), f"'{new}'") for old, new in moved.items()]
+       + [(re.escape('`au/${n}.mp3`'), '`assets/sounds/${n}.mp3`'),
+          (r'// [^\n.]* first, then [^\n.]*, then round again\.', '// The first song, then the second, then round again.')])
+change('game/voice.js', [(r"\bDIR='vo/'", "DIR='assets/voices/'")])
+change('game/level.js', [(r'recordings in vo/ \(made by voicepack\.py\)', 'recordings in assets/voices/')])
+titles = '|'.join(re.escape(n[3:-4]) for n in songs)
+for path in files:
+    if path.endswith(('.js', '.html')) and not path.startswith('game/v/'):
+        text = files[path].decode()
+        left = re.search(r"['\"`/ ](au|vo)/", text) or path == 'game/sound.js' and re.search(rf'\b({titles})\b', text, re.I)
+        if left:
+            sys.exit(f'{path} still has an old sound name in it ({left[0]}), nothing was copied')
+files['game/sound.js'] = SOUND_NOTE.encode() + files['game/sound.js']
 files['game/voice.js'] = VOICE_NOTE.format(files='\n'.join(lines), silent=silent).encode() + files['game/voice.js']
 
 for name in SITE_TOOLS:
     files['site-tools/' + name] = read('site-tools', name)
+# the project's build.sh takes everything from the project's folder, the one here from this repo
+change('site-tools/build.sh', [
+    (r'\nB=/\S+; O=(\S+ \S+); GT=[^\n]*',
+     '\n# everything comes from this repo: the home page from site/, the game from game/\n'
+     'B=$(cd "$(dirname "$0")/.." && pwd); O=${1:?output folder}; SUM=$(command -v sha256sum || echo "shasum -a 256")'),
+    (r' \[game\.tar\]   makes', '   makes'),
+    (r'# the game, without the files that it never asks for\n', ''),
+    (r'cp -r \$B/site/\.', 'cp -r "$B"/site/.'),
+    (r'if \[ -n "\$GT" \]; then [^\n]*?; else tar -C \$B/jam-src/jam (.*?); fi(?=\n)', 'cp -r "$B"/game/. "$O"/game/'),
+    (r"xargs sha256sum \| sha256sum", 'xargs $SUM | $SUM'),
+    (r'add-head\.py "\$O"/game/index\.html \$B/site-tools', 'add-head.py "$O"/game/index.html "$B"/site-tools'),
+    (r'python3 \$B/site-tools', 'python3 "$B"/site-tools')])
+if re.search(rb'/mnt/|\$B/|\$GT|jam-src', files['site-tools/build.sh']):
+    sys.exit('build.sh still points at the project folder, nothing was copied')
 for name in TESTS:
     files[f'tests/{name}.mjs'] = read('jam-src/tools2', name + '.mjs')
 
@@ -202,6 +291,7 @@ if bad:
     sys.exit('Private details or quotes found, so nothing was copied:\n  ' + '\n  '.join(bad))
 
 changed = gone = 0
+tracked = set(subprocess.run(['git', '-C', REPO, 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n'))
 for path, content in files.items():
     full = os.path.join(REPO, path)
     if os.path.exists(full):
@@ -213,13 +303,17 @@ for path, content in files.items():
         f.write(content)
     changed += 1
 for top in ('game', 'site', 'site-tools', 'tests'):
-    for at, _, ns in os.walk(os.path.join(REPO, top)):
+    for at, _, ns in os.walk(os.path.join(REPO, top), topdown=False):
         for n in ns:
             path = os.path.relpath(os.path.join(at, n), REPO)
-            own_sound = path.startswith('game/vo/') or path.removeprefix('game/') in SONGS   # somebody's own, never in git
-            if path not in files and n != 'README.md' and not own_sound:
+            if path not in tracked and re.match(r'game/assets/(voices/|songs/song-\d)', path):   # somebody's own, to play with
+                continue
+            if path not in files and n != 'README.md':
                 os.remove(os.path.join(REPO, path))
                 gone += 1
+        if not os.listdir(at):
+            os.rmdir(at)
 
 print(f'{len(files)} files, {sum(map(len, files.values())) / 1e6:.0f} MB: {changed} new or changed, {gone} removed')
+print('song-1, song-2 and the voices:', 'in' if audio else 'left out')
 print('Not on the website, so left out:', ', '.join(not_online) or 'nothing')
