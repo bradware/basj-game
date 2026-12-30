@@ -17,6 +17,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `fight.mjs`, `fightt.mjs`, `yell.mjs`: the last fight, with keys, with touches, and whether every bubble fits
 - `trip.mjs`, `skip.mjs`: the trip after the fight, and skipping it
 - `kicks.mjs`: kicking everybody
+- `kicksign.mjs`: the "Press K" sign fits the window
 - `talk.mjs`, `twirl.mjs`, `early.mjs`, `back.mjs`, `back2.mjs`: the close-up talks and changing outfits
 - `still.mjs`, `runin.mjs`: the hints when nobody moves, and running through the opening joke
 - `geese.mjs`: the geese's match on the start screen, and pressing Play in the middle of it

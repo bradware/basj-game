@@ -20,8 +20,8 @@ export function snake(order,behind,wide,ink){const root=new T.Group,N=110,rib=(o
 // the snake on the Marlin: round his waist, from behind
 export const SN3=[[432,1100],[404,1040],[418,985],[462,955],[560,945],[690,950],[800,965],[885,992],[972,962],[1004,888],[958,828]];
 const jelly_=(p,n)=>{if(!p.jig)jelly(p,n,1)};
-export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(p.root);let t=0;return S.addProp(o.n,{root:g,p,tall:o.tall,top:o.top,dx:o.dx,dy:o.dy,w:o.w,k:o.k,on(){t=0;o.on?.(p)},step(dt,talk){t+=dt;const B=p.B;B.chest&&(B.chest.sy=1+Math.sin(t*1.7)*.005);o.step?.(p,t,talk,dt);p.show()},mouth(){const k=g.scale.x;return[g.position.x+o.m[0]*k,g.position.y+o.m[1]*k]}})};
-  rig(mk.alt,{n:'abs',tall:{k:1.12,dy:-.40},k:1.52,dy:-.60,dx:.10,m:[.02,.92],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0)}});
+export function gags(S,mk){const rig=(f,o)=>{const p=f(210),g=new T.Group;g.add(p.root);let t=0;return S.addProp(o.n,{root:g,p,tall:o.tall,top:o.top,dx:o.dx,dy:o.dy,w:o.w,k:o.k,on(){t=0;o.on?.(p)},step(dt,talk){t+=dt;const B=p.B;B.chest&&(B.chest.sy=1+Math.sin(t*1.7)*.005);o.step?.(p,t,talk,dt);p.show()},mouth(){const k=g.scale.x;return[g.position.x+(S.tall?o.m[0]:o.mw??o.m[0])*k,g.position.y+o.m[1]*k]}})};
+  rig(mk.alt,{n:'abs',tall:{k:1.12,dy:-.40},k:1.52,dy:-.60,dx:.10,m:[.02,.92],mw:-.03,w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0)}});
   // in the blue jersey
   rig(mk.doua,{n:'absB',tall:{k:1.16,dy:-.44},k:1.56,dy:-.66,dx:.10,m:[-.04,.88],w:1.2,step(p,t){p.B.head.r=Math.sin(t*1.2)*.02+(t<.35?-.05*(1-t/.35):0);p.B.chest.ty=-Math.abs(Math.sin(t*3.1))*4}});
   rig(mk.antA,{n:'antA',tall:{k:.665,dy:.108},k:.98,dy:-.03,dx:.12,m:[-.05,.80],w:1.5,on:p=>jelly_(p,'antA'),step(p,t,_,dt){p.B.head.r=Math.sin(t*9)*.02;p.B.chest.r=Math.sin(t*9+1)*.008;p.jig.step(dt,3)}});

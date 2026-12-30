@@ -1,0 +1,8 @@
+// the "kick him" sign at a window size, with and without touch: kicksign.mjs dir OUT w h
+import {chromium} from '/opt/node22/lib/node_modules/playwright/index.mjs';import http from 'http';import fs from 'fs';import path from 'path';
+const[,,dir,OUT,w,h]=process.argv,D='/home/user/build/'+dir+'/',M={'.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.mp3':'audio/mpeg'};
+const s=http.createServer((q,r)=>{const f=D+decodeURIComponent(q.url.split('?')[0]).slice(1);fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':M[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+for(const t of[0,1]){const p=await(await b.newContext({viewport:{width:+w,height:+h},...(t?{hasTouch:true,isMobile:true}:{})})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(`http://localhost:${s.address().port}/index.html?test`);await p.waitForFunction('globalThis.ready',null,{timeout:60000,polling:100});
+await p.evaluate(()=>{begin(0);for(let i=0;i<200;i++)sim(1/60);ui.kickd=0;ui.kick();for(let i=0;i<30;i++)sim(1/60);draw()});await p.waitForTimeout(200);const r=await p.evaluate(()=>{const e=document.querySelector('#kickhim'),q=e.getBoundingClientRect();return[e.hidden,e.textContent,Math.round(q.left),Math.round(q.right),innerWidth,getComputedStyle(e).visibility]});console.log(t?'touch':'mouse',JSON.stringify(r),r[2]>=0&&r[3]<=r[4]?'ok':'CUT OFF');await p.screenshot({path:`${OUT}.${t}.jpg`,type:'jpeg',quality:85});await p.context().close()}
+await b.close();s.close();
