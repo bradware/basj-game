@@ -5,7 +5,7 @@ export const VOICES=1;
 // 1 only in the private version: a button on the start screen that goes straight to the last fight. Must be 0 on the website
 export const PREVIEW=0;
 // shown on the start screen while PREVIEW is 1, to tell one test version from the next
-export const BUILT='Dec 29, 8:46 PM';
+export const BUILT='Dec 29, 8:58 PM';
 // when Ryan's recordings play: 0 from the last fight on, 1 in the close-ups too, 2 always. The rest of the time he only has the bubble
 export const RYAN_TALKS=2;
 // 0: Brad has no voice, only a few bubbles where a joke needs his line. 1: his recordings play
