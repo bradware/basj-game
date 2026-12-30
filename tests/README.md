@@ -6,6 +6,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 
 **Plays the whole game**
 - `person.mjs dir who w h seed plain|monkey`: a clumsy person, or random button mashing, from the title to the win screen, with checks on every step
+- `person-mute.mjs`: the clumsy person again, with the sound off
 - `thumb.mjs`: the same with real touches on a phone
 - `full.mjs`: a whole Watch it run
 - `safari.mjs`: in WebKit, the engine Safari uses
@@ -21,6 +22,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `geese.mjs`: the geese's match on the start screen, and pressing Play in the middle of it
 - `antpint.mjs`: Anthony's pint and sandwich in the middle of his talk
 - `huh.mjs`, `huhflick.mjs`: his face when the score doesn't add up
+- `mute.mjs`, `mute-talk.mjs`, `mutereal.mjs`: Ryan and his sign when the sound is switched off
 - `camjump.mjs`: the camera goes straight to a guy when his talk starts
 - `dougloud.mjs`: how loud a guy's voice is next to the music (uses `mixprobe.js`)
 
