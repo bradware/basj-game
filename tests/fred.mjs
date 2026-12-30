@@ -1,0 +1,11 @@
+// Tripp's dog jumps on Brad and runs off, and the tip after a kick in the last fight: fred.mjs dir OUT w h
+import {chromium} from '/opt/node22/lib/node_modules/playwright/index.mjs';import http from 'http';import fs from 'fs';import path from 'path';
+const [,,dir,out,w='1280',h='720']=process.argv,D='/home/user/build/'+dir+'/',M={'.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.mp3':'audio/mpeg'};
+const s=http.createServer((q,r)=>{const f=D+decodeURIComponent(q.url.split('?')[0]).slice(1);fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':M[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await(await b.newContext({viewport:{width:+w,height:+h},...(+w<600?{hasTouch:true,isMobile:true}:{})})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(`http://localhost:${s.address().port}/index.html?test`);await p.waitForFunction('globalThis.ready',null,{timeout:60000});
+await p.evaluate(()=>{begin(0);g.cue.length=0;for(const c of g.crew)if(c.n!=='tri'){c.done=1;g.st.hey}g.b.x=66;g.v.x=65});
+let n=0;for(let k=0;k<400&&n<10;k++){const m=await p.evaluate(()=>{for(let i=0;i<6;i++){const t=g.st.talk;I.x=t&&!t.free?0:g.dog.mode()==='sit'?1:0;if(t&&!t.free)I.hit.x=1;else if(I.x&&i===0)I.hit.a=I.down.a=1;sim(1/60)}return g.dog.mode()});if(m==='off'||m==='on'&&k%12===0){await p.evaluate(()=>draw());await p.screenshot({path:`${out}.${n++}.jpg`,type:'jpeg',quality:88})}}
+console.log('pictures',n);
+// the fight: one kick, what does the tip say?
+const r=await p.evaluate(()=>{for(let i=0;i<60*60&&g.fin.phase!=='fight';i++){const t=g.st.talk;I.x=0;if(t&&!t.free)I.hit.x=1;sim(1/60)}const a=[document.querySelector('#hint').textContent];for(let i=0;i<60*12;i++){const d=g.v.x-g.b.x;I.x=Math.abs(d)>1.3?Math.sign(d):0;if(i%40===0)I.hit.k=1;sim(1/60);const q=document.querySelector('#hint').textContent;if(q!==a.at(-1))a.push(q)}return[g.fin.phase,...a]});console.log(r.join(' | '));await b.close();s.close();

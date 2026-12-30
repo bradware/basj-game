@@ -15,6 +15,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `keys.mjs`, `taps.mjs`, `touch.mjs`: real keyboard, real taps, every finger gesture
 - `jump.mjs`: every obstacle, from a walk and from a run
 - `fight.mjs`, `fightt.mjs`, `yell.mjs`: the last fight, with keys, with touches, and whether every bubble fits
+- `fred.mjs`: Tripp's dog jumps on Brad and runs off, and the tip in the last fight
 - `trip.mjs`, `skip.mjs`: the trip after the fight, and skipping it
 - `kicks.mjs`: kicking everybody
 - `kicksign.mjs`: the "Press K" sign fits the window
@@ -38,4 +39,6 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `jam.mjs`, `film.mjs`, `crew.mjs`: any moment, film strips of Brad, everybody in the line
 - `talkshot.mjs`, `skinshot.mjs`, `skinfield.mjs`: any moment of a talk, the same in the other outfit, and that outfit out in the park
 - `skinscene.mjs`: an outfit put on early in a talk, in real time with the recordings
+- `tour.mjs`: the whole game as pictures, a few seconds apart
+- `walkby.mjs`: a walk through the park with nobody to talk to
 - `title.mjs`, `gplay.mjs`: the start screen over time, and right after Play
