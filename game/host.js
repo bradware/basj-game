@@ -69,7 +69,7 @@ const ui={
   hey(h,m){const e=$('#hey');e.replaceChildren();const b=document.createElement('b');b.textContent=`Hey ${h}/${m}`;e.append(b);e.classList.remove('on');e.offsetWidth;e.classList.add('on')},
   // the last round: his health, the big words, and the wipe that takes you there
   boss(n,m){const e=$('#boss');e.hidden=n==null;if(n==null)return;e.replaceChildren();const b=document.createElement('b');b.textContent='Videographer';e.append(b);for(let i=0;i<m;i++){const q=document.createElement('i');q.className=i<n?'':'off';e.append(q)}e.setAttribute('aria-label',`Videographer: ${n} of ${m} left`);e.classList.remove('pop');e.offsetWidth;e.classList.add('pop')},
-  banner(a,b){const e=$('#banner');e.replaceChildren();const h=document.createElement('b');h.textContent=a;e.append(h);if(b){const i=document.createElement('i');i.textContent=b;e.append(i)}e.classList.remove('on');e.offsetWidth;e.classList.add('on')},
+  banner(a,b,s){const e=$('#banner');e.style.animationDuration=s?s+'s':'';e.replaceChildren();const h=document.createElement('b');h.textContent=a;e.append(h);if(b){const i=document.createElement('i');i.textContent=b;e.append(i)}e.classList.remove('on');e.offsetWidth;e.classList.add('on')},
   wipe(k){const e=$('#wipe');e.hidden=k==null;if(k!=null)e.style.transform=`translateX(${(k*2-1)*-130}%) skewX(-12deg)`},
   // the boys trip: gold letters like an ad for something you can't afford, and a way out of it
   lux(s){const e=$('#lux');if(!s){e.classList.remove('on');return}e.textContent=s;e.classList.remove('on');e.offsetWidth;e.classList.add('on')},

@@ -44,4 +44,5 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `skinscene.mjs`: an outfit put on early in a talk, in real time with the recordings
 - `tour.mjs`: the whole game as pictures, a few seconds apart
 - `walkby.mjs`: a walk through the park with nobody to talk to
+- `jokes.mjs`: the posture, the button on the pole, Doug's gag and the super move in the last fight
 - `title.mjs`, `gplay.mjs`: the start screen over time, and right after Play

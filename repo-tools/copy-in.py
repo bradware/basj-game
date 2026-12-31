@@ -71,7 +71,7 @@ VOICE_NOTE = '''\
 WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou': 'Doug', 'tre': 'Trevor',
        'vid': 'Ryan', 'tri': 'Tripp', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
-TESTS = '''antpint back back2 camjump comeback crew ctx dougloud early fight fightt film fred full geese gplay huh huhflick jam jump keys kicks kicksign
+TESTS = '''antpint back back2 camjump comeback crew ctx dougloud early fight fightt film fred full geese gplay huh huhflick jam jokes jump keys kicks kicksign
            mute mute-talk mutereal notch odd offline person person-mute prog replay runin safari skinfield skinscene skinshot skip snd songs soundfuzz still talk talkshot taps thumb title
            titlereal touch tour trip ttl twirl walkby yell'''.split()
 # nothing with one of these in it may go in

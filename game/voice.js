@@ -7,7 +7,7 @@
 //   Rei             rei-1.mp3 to 5
 //   Banjo Guy       banjo-guy-1.mp3 to 2
 //   Doug            doug-1.mp3 to 7
-//   Trevor          trevor-1.mp3 to 5
+//   Trevor          trevor-1.mp3 to 6
 //   Ryan            ryan-1.mp3 to 5
 //
 // Tripp and Brad have no recordings. Ryan is the camera man, his voice is made up.
