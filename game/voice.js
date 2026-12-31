@@ -32,6 +32,9 @@ const part=(w,i,k)=>{const q=index[w],P=pack[w]??={b:new Uint8Array(Math.max(...
 const on=()=>VOICES&&index&&A.voice&&A.ctx?.state==='running';
 // one line cut out of his pack and unpacked; the last few stay in memory
 const cut=(who,s)=>{const k=who+'|'+key(s),l=index?.[who]?.l[key(s)],p=pack[who];if(!here(who,l))return null;let r=ready.get(k);if(r)ready.delete(k);else r=A.ctx.decodeAudioData(p.b.slice(l[0],l[1]).buffer).catch(()=>null);ready.set(k,r);if(ready.size>KEEP)ready.delete(ready.keys().next().value);return r};
+const start=(h,b,at=0)=>{const C=A.ctx,ch=h.ch,n=h.n=C.createBufferSource(),g=h.g=C.createGain(),m=h.m=C.createAnalyser();m.fftSize=512;h.b=b;h.at=C.currentTime-at;n.buffer=b;g.gain.value=LOUD[ch];n.connect(m);m.connect(g);g.connect(C.destination);n.onended=()=>{h.over=1;if(live[ch]===h){live[ch]=null;if(!ch){A.talk=0;A.level()}}};n.start(0,at)};
+// the sound had to be made new (see sound.js): whoever was talking goes on in the middle of his word. t: the old clock
+A.fresh=t=>{ready.clear();for(const h of[...live]){if(!h)continue;const at=h.b?t-h.at:0;if(h.n)h.n.onended=null;if(h.b&&at<h.b.duration-.1)start(h,h.b,Math.max(0,at));else{h.over=1;live[h.ch]=null;if(!h.ch){A.talk=0;A.level()}}}};
 export const VO={
   on,
   // who may talk
@@ -42,7 +45,7 @@ export const VO={
   load(){if(!VOICES||wait)return wait;return wait=(async()=>{await VO.first();await Promise.all(Object.keys(index).filter(VO.may).flatMap(w=>index[w].f.map((_,i)=>part(w,i,w==='vid'?RYAN_TALKS?i*8-6:50+i:(CREW.find(c=>c.n===w)?.x??9)-5.4+i*1.5))))})().catch(e=>{wait=null;console.warn('voices',e)})},
   // ch 0 is the conversation, ch 1 is the boys yelling at the fight. Gives back how long it takes, or nothing if there is no recording
   say(who,s,ch=0){VO.stop(ch);if(!on()||!VO.may(who))return null;const r=cut(who,s);if(!r)return null;const h=live[ch]={len:index[who].l[key(s)][2],ch,who};
-    r.then(b=>{if(!b||live[ch]!==h)return;const C=A.ctx,n=h.n=C.createBufferSource(),g=h.g=C.createGain(),m=h.m=C.createAnalyser();m.fftSize=512;n.buffer=b;g.gain.value=LOUD[ch];n.connect(m);m.connect(g);g.connect(C.destination);n.onended=()=>{h.over=1;if(live[ch]===h){live[ch]=null;if(!ch){A.talk=0;A.level()}}};n.start()});if(!ch){A.talk=1;A.level()}return h},
+    r.then(b=>{if(b&&live[ch]===h)start(h,b)});if(!ch){A.talk=1;A.level()}return h},
   has:(who,s)=>!!(on()&&VO.may(who)&&here(who,index[who]?.l[key(s)])),
   // get the next line ready so it starts on time
   next(who,s){if(on()&&VO.may(who))cut(who,s)},
