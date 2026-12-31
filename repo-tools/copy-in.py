@@ -72,7 +72,7 @@ WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou
        'vid': 'Ryan', 'tri': 'Tripp', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
 TESTS = '''antpint back back2 camjump comeback crew ctx dougloud early fight fightt film fred full geese gplay huh huhflick jam jump keys kicks kicksign
-           mute mute-talk mutereal notch odd offline person person-mute prog replay runin safari skinfield skinscene skinshot skip snd songs still talk talkshot taps thumb title
+           mute mute-talk mutereal notch odd offline person person-mute prog replay runin safari skinfield skinscene skinshot skip snd songs soundfuzz still talk talkshot taps thumb title
            titlereal touch tour trip ttl twirl walkby yell'''.split()
 # nothing with one of these in it may go in
 PRIVATE = re.compile(rb'''/Users/|cmsg_|chan_[0-9A-Za-z]{8}|claude\.ai/|(?<=\w)@[\w-]+\.(com|net|org|me|io)\b
@@ -279,9 +279,10 @@ for name in TESTS:
     for old, new in moved.items():
         text = text.replace(old, new)
     text = re.sub(r'\bau/([\w-]+\.mp3)', r'assets/sounds/\1', text)
+    text = re.sub(r'\bvo\\/', lambda _: r'assets\/voices\/', text)
     for i, old in enumerate(songs, 1):
         text = text.replace(f'=/{old[3:-4]}/', f'=/song-{i}/')
-    if re.search(rf"\b({titles})\.mp3|\b{re.escape(songs[1][3:-4])}\b|['\"`/](au|vo)/", text, re.I):
+    if re.search(rf"\b({titles})\.mp3|\b{re.escape(songs[1][3:-4])}\b|['\"`/^(](au|vo)\\?/", text, re.I):
         sys.exit(f'tests/{name}.mjs still has an old sound name in it, nothing was copied')
     files[f'tests/{name}.mjs'] = text.encode()
 files['tests/mixprobe.js'] = read('jam-src/tools2/mixprobe.js')       # dougloud.mjs needs it

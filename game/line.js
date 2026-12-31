@@ -4,3 +4,5 @@ const run=()=>{while(!shut&&n<3&&q.length){let b=0;for(let i=1;i<q.length;i++)if
 // k: how soon it is needed, about where in the park (metres). of: whose it is, so one run of the game can take its things back
 export const later=(k,f,of)=>new Promise((ok,no)=>{q.push({k,f,of,ok,no});run()}),hold=()=>{shut=1},go=()=>{shut=0;run()},drop=of=>{for(let i=q.length;i--;)if(q[i].of===of)q.splice(i,1)},
   done=()=>new Promise(r=>{idle.push(r);run()});
+// something didn't load: when to ask again. As soon as there is a connection, or in a few seconds if there seems to be one
+export const again=()=>new Promise(r=>{addEventListener('online',()=>setTimeout(r,500),{once:true});setTimeout(r,navigator.onLine===false?60000:8000)});

@@ -31,6 +31,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 **Things that go wrong**
 - `odd.mjs`, `replay.mjs`: quitting, rotating, double clicks and restarts at bad moments
 - `comeback.mjs`: leaving the page on a phone and coming back, with every way the sound can break
+- `soundfuzz.mjs`: the sound against a pretend phone that does everything wrong at random
 - `offline.mjs`: the connection is gone in the middle of the game
 - `ctx.mjs`, `snd.mjs`, `songs.mjs`: lost graphics, sound after leaving the page, which song plays when
 - `ttl.mjs`, `notch.mjs`: small phones, and nothing hidden under a notch

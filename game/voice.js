@@ -17,17 +17,17 @@
 // The game also runs without them, with speech bubbles only.
 // ---------------------------------------------------------------------------------------------
 // The guys' own voices: one recording per bubble. Off while VOICES in level.js is 0. A bubble without a recording is silent and keeps its normal timing.
-import {A} from './sound.js';import {later} from './line.js';import {VOICES,RYAN_TALKS,BRAD_TALKS,CREW} from './level.js';
+import {A} from './sound.js';import {later,again} from './line.js';import {VOICES,RYAN_TALKS,BRAD_TALKS,CREW} from './level.js';
 const DIR='assets/voices/',LOUD=[.92,.5],KEEP=14,key=s=>typeof s==='string'?s:s[0];
 let index=null,list=null,wait=null;const pack={},ready=new Map,live=[null,null],buf=new Uint8Array(512);
 const get_=(u,f,cache='default')=>fetch(DIR+u,{cache}).then(r=>{if(!r.ok)throw Error(DIR+u);return r[f]()}),grab=(u,f,c)=>get_(u,f,c).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>get_(u,f,c)));
 // a guy's recordings come in a few files, what he says first at the front, and a line can be used as soon as its part is there.
 // p: from byte, to byte, how far it is. k: when it is needed (see line.js), or nothing for right now
-const part=(w,i,k)=>{const q=index[w],P=pack[w]??={b:new Uint8Array(Math.max(...Object.values(q.l).map(l=>l[1]))),p:[]};if(P.p[i])return;const[f,s]=q.f[i],e=q.f[i+1]?.[1]??P.b.length,p=P.p[i]=[s,e,s];
+const part=(w,i,k)=>{const q=index[w],P=pack[w]??={b:new Uint8Array(Math.max(...Object.values(q.l).map(l=>l[1]))),p:[]};if(P.p[i]&&!P.p[i].bad)return;const[f,s]=q.f[i],e=q.f[i+1]?.[1]??P.b.length,p=P.p[i]??=[s,e,s];p.bad=0;
   const get=async cache=>{const r=await fetch(DIR+f,{cache});if(!r.ok)throw Error(DIR+f);let n=s;const add=v=>{if(n+v.length>e)throw Error('old file');P.b.set(v,n);n+=v.length;p[2]=Math.max(p[2],n)};
     if(r.body?.getReader){const d=r.body.getReader();for(;;){const{done,value}=await d.read();if(done)break;add(value)}}else add(new Uint8Array(await r.arrayBuffer()));if(n!==e)throw Error('not the whole file')},
     all=()=>get('default').catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>get('reload')));
-  return(k==null?all():later(k,all)).catch(e=>console.warn('voices',e))},
+  /* no connection: again when there is one */return(k==null?all():later(k,all)).catch(e=>{console.warn('voices',e);p.bad=1;again().then(()=>part(w,i,k??0))})},
   here=(w,l)=>!!l&&!!pack[w]?.p.some(p=>p&&p[0]<=l[0]&&p[2]>=l[1]);
 const on=()=>VOICES&&index&&A.voice&&A.ctx?.state==='running';
 // one line cut out of his pack and unpacked; the last few stay in memory
@@ -42,10 +42,10 @@ export const VO={
   // the list and the opening joke, while the start screen is up
   first(){if(!VOICES)return null;return list??=(async()=>{index=await grab('index.json','json','no-cache');VO.found?.();if(RYAN_TALKS)part('vid',0)})().catch(e=>{list=null;throw e})},
   // then each guy's a little before you get to him, in the same line as his pictures. Ryan's are spread over the walk, or come last if he isn't heard before the fight
-  load(){if(!VOICES||wait)return wait;return wait=(async()=>{await VO.first();await Promise.all(Object.keys(index).filter(VO.may).flatMap(w=>index[w].f.map((_,i)=>part(w,i,w==='vid'?RYAN_TALKS?i*8-6:50+i:(CREW.find(c=>c.n===w)?.x??9)-5.4+i*1.5))))})().catch(e=>{wait=null;console.warn('voices',e)})},
+  load(){if(!VOICES||wait)return wait;return wait=(async()=>{await VO.first();await Promise.all(Object.keys(index).filter(VO.may).flatMap(w=>index[w].f.map((_,i)=>part(w,i,w==='vid'?RYAN_TALKS?i*8-6:50+i:(CREW.find(c=>c.n===w)?.x??9)-5.4+i*1.5))))})().catch(e=>{wait=null;console.warn('voices',e);again().then(()=>VO.load())})},
   // ch 0 is the conversation, ch 1 is the boys yelling at the fight. Gives back how long it takes, or nothing if there is no recording
   say(who,s,ch=0){VO.stop(ch);if(!on()||!VO.may(who))return null;const r=cut(who,s);if(!r)return null;const h=live[ch]={len:index[who].l[key(s)][2],ch,who};
-    r.then(b=>{if(b&&live[ch]===h)start(h,b)});if(!ch){A.talk=1;A.level()}return h},
+    r.then(b=>{if(live[ch]!==h)return;if(b)start(h,b);else{h.over=1;live[ch]=null;if(!ch){A.talk=0;A.level()}}});if(!ch){A.talk=1;A.level()}return h},
   has:(who,s)=>!!(on()&&VO.may(who)&&here(who,index[who]?.l[key(s)])),
   // get the next line ready so it starts on time
   next(who,s){if(on()&&VO.may(who))cut(who,s)},
