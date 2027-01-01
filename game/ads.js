@@ -10,7 +10,7 @@ const GOOSE=[[2.6,-15],[14.4,-12],[25.6,-10],[47.6,-6.4],[57.55,-4.6],[70.55,-1.
 const QUIET=[2.4,3.6];
 export function makeAds(X){
   const{scene,ads,eggs,own,far:fm,loop:lm,show:sm,crew,tall}=X;for(const t of[ads,eggs,own,fm,lm,sm])t.anisotropy=8;const SH=[[SHEET.ads,ads],[SHEET.eggs,eggs],[OWN,own],[FAR,fm],[LOOP,lm],[SHOW,sm]];
-  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const[[W,H,P],map]=SH.find(q=>q[0][2][name]),[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
+  const pic=(name,w,{x=0,y=0,z=0,o=1,seg=1,c=0xffffff,foot=1,ax=.5,ay=0}={})=>{const[[W,H,P],map]=SH.find(q=>q[0][2][name]),[a,b,pw,ph]=P[name],h=w*ph/pw,g=new T.PlaneGeometry(w,h,seg,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(a+u.getX(i)*pw)/W,1-(b+(1-u.getY(i))*ph)/H);if(foot)g.translate(w*(.5-ax),h*(.5-ay),0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,color:c}));m.position.set(x,y,z);m.renderOrder=o;m.h=h;m.w=w;scene.add(m);return m};
   // tied to the fence, between its posts and the benches in front
   for(const[n,x,w]of BANNERS){const m=pic(n,w,{x,z:-2.965,o:2.1,c:0xe9e1d8});m.position.y=1.36-m.h}
   // the mailbox by Banjo Guy's tree

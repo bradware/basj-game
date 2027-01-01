@@ -5,9 +5,9 @@ const mix=(a,b,t)=>a+(b-a)*t,cl=T.MathUtils.clamp;
 const BOX=[100,240,520,1030],FOOT=1950,H=1945,CX=317,NX=10,NY=18;
 export function makeApron(scene,map,c,back,o=17){
   const k=c.h/H,w=(BOX[2]-BOX[0])*k,h=(BOX[3]-BOX[1])*k,x0=((BOX[0]+BOX[2])/2-CX)*k,y0=(FOOT-(BOX[1]+BOX[3])/2)*k,top=y0+h/2;
-  const g=new T.PlaneGeometry(w,h,NX,NY),P=g.attributes.position,B=Float32Array.from(P.array),m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide}));m.renderOrder=o;m.frustumCulled=false;
+  const g=new T.PlaneGeometry(w,h,NX,NY),P=g.attributes.position,B=Float32Array.from(P.array),m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}));m.renderOrder=o;m.frustumCulled=false;
   // two strings from the waist, cloth with an ink line round it. They go behind his back
-  const N=14,str=[-1,1].map(s=>{const r=new T.Group;r.s=s;r.l=[[.042,0x160b0c,-.52],[.026,0xb6532c,-.5]].map(([w,c,d])=>{const m=new T.Mesh(new T.PlaneGeometry(1,1,N,1),new T.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide}));m.renderOrder=back+d;m.frustumCulled=false;m.w=w;r.add(m);return m});return r});
+  const N=14,str=[-1,1].map(s=>{const r=new T.Group;r.s=s;r.l=[[.042,0x160b0c,-.52],[.026,0xb6532c,-.5]].map(([w,c,d])=>{const m=new T.Mesh(new T.PlaneGeometry(1,1,N,1),new T.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}));m.renderOrder=back+d;m.frustumCulled=false;m.w=w;r.add(m);return m});return r});
   const root=new T.Group;root.add(m,...str);root.visible=false;scene.add(root);let t=0,on=0;
   // the time line, in seconds
   const UP=.52,OPEN=.84,ON=1.24,TIE=1.84,LEN=TIE;

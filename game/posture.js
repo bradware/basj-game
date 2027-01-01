@@ -27,7 +27,7 @@ const spine=k=>{if(k===tk)return tab;tk=k;let x=0,y=0;for(let i=0;i<=N;i++){cons
   // where a point of his jersey goes
   curl=(k,x,y)=>{const s=BELT-y;if(s<=0)return[x,y];const L=spine(k),f=Math.min(s/LEN,1)*N,i=Math.min(N-1,f|0),w=f-i,A=L[i],B=L[i+1],a=mix(A[2],B[2],w),r=x-BACK,o=Math.max(0,s-LEN),c=Math.cos(a),n=Math.sin(a);return[BACK+mix(A[0],B[0],w)+c*r+n*o,BELT+mix(A[1],B[1],w)+n*r-c*o]};
 export function makePosture({scene,b,crew,cam,sfx,puff}){
-  const k=new Spring(0,17,.62),P={k,did:0,busy:0,lock:0,on:0,get force(){return force}},tx={},mt=()=>new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,alphaTest:.02}),bag=new T.Mesh(new T.PlaneGeometry(1,1),mt()),pic=(v,s)=>tx[v+s]??=sack(v,s);bag.visible=false;bag.frustumCulled=false;
+  const k=new Spring(0,17,.62),P={k,did:0,busy:0,lock:0,on:0,get force(){return force}},tx={},mt=()=>new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,alphaTest:.02}),bag=new T.Mesh(new T.PlaneGeometry(1,1),mt()),pic=(v,s)=>tx[v+s]??=sack(v,s);bag.visible=false;bag.frustumCulled=false;
   let stage=0,want=0,fly=null,t=0,drop=0,sq=new Spring(1,22,.34),wob=new Spring(0,12,.22),force=0,wait=0,late=0,carry=0,toss=0,rise=1500,fall=.30;const from=new T.Vector3,to=new T.Vector3,ws=new T.Vector3;
   // ---- bending: the jersey rolls, the head and what hangs from the shoulders just comes along
   const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];

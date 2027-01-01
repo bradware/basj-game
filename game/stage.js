@@ -1,12 +1,12 @@
 // Talk mode: you are standing right in front of him. Only the other guy is on screen, a big drawn face that breathes, blinks and talks.
 // Screen units: the picture is 1 tall. The two sets sit side by side; the camera never moves, it only cuts between them.
-import * as T from './v/three.module.js';import {cutout,load} from './park.js';import {Spring,ss} from './actor.js';import {Mug} from './pint.js';import {Huh} from './huh.js';import {Lunch,lunchUp} from './lunch.js';
+import * as T from './v/three.module.js';import {cutout,load,up} from './park.js';import {Spring,ss} from './actor.js';import {Mug} from './pint.js';import {Huh} from './huh.js';import {Lunch,lunchUp} from './lunch.js';
 const cl=T.MathUtils.clamp,mix=(a,b,t)=>a+(b-a)*t,R=(a,b)=>a+(b-a)*Math.random();
 // how far each jaw drops, how much the head moves, where the face is in the drawing (measured on the sheet, doubled)
 const F={ant:{j:30,my:640,x:850,top:20},lac:{j:26,my:610,x:820,top:20},rei:{j:22,my:520,x:784,top:26},ban:{j:20,w:275,my:670,x:950,top:50},dou:{j:28,my:660,x:930,top:20,hand:[.93,.17]},alt:{j:26,w:290,my:940,x:960,top:0,hand:[1.00,.16]},tre:{j:24,my:600,x:700,top:60},tri:{j:28,my:680,x:636,top:20}};
 const HAND={dou:'hand',alt:'hand2'};
 class Face{
-  constructor(n,mk,S){this.n=n;this.f=F[n];this.p=mk(200);this.root=this.p.root;this.t=R(0,9);this.bl=R(1,3);this.sy=0;this.open=new Spring(0,30,.75);this.nod=new Spring(0,8,.5);this.tilt=new Spring(0,5,.8);this.brow=new Spring(0,14,.6);this.hair=new Spring(0,5.5,.28);this.look=0;this.toss=0;for(const q of this.p.parts)q.mesh.material.depthTest=false;if(HAND[n])load(`s/${HAND[n]}.webp`).then(t=>{const[W_,H_,px,py]=n==='dou'?[811,1134,684,1024]:[919,1266,786,1151],w=W_/1000,h=H_/1000,g=new T.PlaneGeometry(w,h);g.translate(w/2-px/1000,-h/2+py/1000,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=201;m.visible=false;this.root.add(m);this.hand=m});if(n==='dou')load('s/bino.webp').then(t=>this.glasses(t));if(n==='ant'){this.hh=new Huh(this);load('s/pint.webp').then(t=>{this.mug=new Mug(this,t,q=>S.snd?.(q));load('s/lunch.webp').then(p=>{this.lunch=new Lunch(this,t,p,S);S.props.lunch||lunchUp(S,p,t)})})}}
+  constructor(n,mk,S){this.n=n;this.f=F[n];this.p=mk(200);this.root=this.p.root;this.t=R(0,9);this.bl=R(1,3);this.sy=0;this.open=new Spring(0,30,.75);this.nod=new Spring(0,8,.5);this.tilt=new Spring(0,5,.8);this.brow=new Spring(0,14,.6);this.hair=new Spring(0,5.5,.28);this.look=0;this.toss=0;for(const q of this.p.parts)q.mesh.material.depthTest=false;if(HAND[n])load(`s/${HAND[n]}.webp`).then(t=>{up(t);const[W_,H_,px,py]=n==='dou'?[811,1134,684,1024]:[919,1266,786,1151],w=W_/1000,h=H_/1000,g=new T.PlaneGeometry(w,h);g.translate(w/2-px/1000,-h/2+py/1000,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=201;m.visible=false;this.root.add(m);this.hand=m});if(n==='dou')load('s/bino.webp').then(t=>{up(t);this.glasses(t)});if(n==='ant'){this.hh=new Huh(this);load('s/pint.webp').then(t=>{up(t);this.mug=new Mug(this,t,q=>S.snd?.(q));load('s/lunch.webp').then(p=>{up(p);this.lunch=new Lunch(this,t,p,S);S.props.lunch||lunchUp(S,p,t)})})}}
   // the binoculars: both arms and all. A bird goes past in the glass
   glasses(t){const w=1.34,h=1.56,mk=(g,o)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,...o}));return m},g=new T.PlaneGeometry(w,h);g.translate(w/2-.67,.27-h/2,0);const m=mk(g,{map:t});m.renderOrder=202;m.visible=false;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#1d1216';x.beginPath();x.moveTo(2,16);x.quadraticCurveTo(30,8,54,27);x.quadraticCurveTo(64,20,74,27);x.quadraticCurveTo(98,8,126,16);x.quadraticCurveTo(98,24,76,42);x.lineTo(72,46);x.lineTo(76,60);x.lineTo(52,60);x.lineTo(56,46);x.lineTo(52,42);x.quadraticCurveTo(30,24,2,16);x.fill();x.fillStyle='#b5482a';x.fillRect(56,51,16,7);const bt=new T.CanvasTexture(c);bt.colorSpace=T.SRGBColorSpace;m.birds=[-.15,.15].map(x0=>{const q=mk(new T.PlaneGeometry(.075,.0375),{map:bt});q.renderOrder=203;q.x0=x0;m.add(q);return q});this.root.add(m);this.gl=m;this.bk=new Spring(0,7,.72);this.bino=0}
   // talking: 0 or 1. pep: how hard he moves while he does it
@@ -37,14 +37,16 @@ export async function makeStage(G){
   const ba=await load('s/bga.webp');const cut=new T.Plane(new T.Vector3(1,-.24,0),0);
   const pic=(t,o,x=0)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:t,transparent:o>0,depthWrite:false,depthTest:false}));m.renderOrder=o;m.asp=t.image.width/t.image.height;scene.add(m);return m};
   // two sets side by side: o (the guy), g (whatever he does with his whole body)
-  const cp=t=>{const q=t.clone();q.needsUpdate=true;return q};const bg={o:pic(cp(ba),-9),g:pic(cp(ba),-9)},GAP=.32;for(const k in bg){bg[k].material.transparent=true}
+  const cp=t=>{const q=t.clone();q.needsUpdate=true;return q};const bg={o:pic(cp(ba),-9),g:pic(cp(ba),-9)},GAP=.32;for(const k in bg){bg[k].material.transparent=true;up(bg[k].material.map)}
     const cache={},pend={};let W=1,H=1,asp=1.78,tall=false;
-  const get=n=>pend[n]??=cutout('big_'+n).then(mk=>{const f=new Face(n,mk,S);f.root.visible=false;scene.add(f.root);cache[n]=f;place(f);return f}).catch(e=>{delete pend[n];throw e});
+  const get=n=>pend[n]??=cutout('big_'+n).then(mk=>{const f=new Face(n,mk,S);f.root.visible=false;scene.add(f.root);cache[n]=f;place(f);up(mk.map,()=>cache[n]===f);S.warm(f.root);return f}).catch(e=>{delete pend[n];throw e});
   const S={k:0,want:0,t:0,x:0,shot:'o',cur:null,props:[],z:1,who:null,talkT:0,
+    // the shaders, for the wipe and for the full picture
+    warm(o=scene){if(!G.getContext().isContextLost())for(const c of[[cut],EMPTY]){G.clippingPlanes=c;G.compile(o,cam,scene)}},
     ready:n=>cache[n],
     // fetch what the next conversation needs, let go of faces that are far behind
     prep:list=>Promise.all(list.map(get)),
-    drop(keep){for(const n in cache)if(!keep.includes(n)&&cache[n]!==S.cur){const f=cache[n];f.p.parts[0].mesh.material.map.dispose();for(const q of f.p.parts){q.mesh.geometry.dispose();q.mesh.material.dispose()}scene.remove(f.root);delete cache[n];delete pend[n]}},
+    drop(keep){for(const n in cache)if(!keep.includes(n)&&cache[n]!==S.cur){const f=cache[n];f.root.traverse(q=>{q.geometry?.dispose();for(const m of[].concat(q.material||[])){m.map?.dispose();m.dispose()}});scene.remove(f.root);delete cache[n];delete pend[n]}},
     // extra whole-body actors for the third set: {obj, on(), off(), step(dt), mouth():[x,y], h}
     addProp(name,o){o.root.visible=false;scene.add(o.root);S.props[name]=o;o.root.traverse(m=>{if(m.material){m.material.depthTest=false;m.material.depthWrite=false}});return o},
     face(n){const f=cache[n];if(!f)return false;if(S.cur&&S.cur!==f)S.cur.root.visible=false;S.cur=f;f.root.visible=true;place(f);return true},
@@ -81,7 +83,7 @@ export async function makeStage(G){
   function lay(){for(const n in cache)place(cache[n]);for(const k in bg){const m=bg[k],h=Math.max(1.22,(asp+GAP+.5)/m.asp);m.full=h*m.asp;m.rp=(asp+GAP)/m.full;m.material.map.repeat.set(m.rp,1);m.scale.set(asp+GAP,h,1);m.material.side=T.DoubleSide;m.position.y=tall?.55:.56}
     for(const k in S.props)layProp(S.props[k])}
   // ---- the twirl
-  const paint=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t},INK='#14101a',mat=(t,o)=>new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,...o}),quad=(t,o)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),mat(t));m.renderOrder=o;m.visible=false;scene.add(m);return m};
+  const paint=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t},INK='#14101a',mat=(t,o)=>new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,...o}),quad=(t,o)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),mat(t));m.renderOrder=o;m.visible=false;scene.add(m);return m};
   const star=(x,n,r0,r1,wob=0)=>{x.beginPath();for(let i=0;i<n*2;i++){const a=i/n*Math.PI,r=i%2?r1:r0*(1-wob*((i*7)%5)/5);x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath()};
   const fx=(()=>{let on=0;
     const make=()=>{on=1;

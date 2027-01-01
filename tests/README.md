@@ -30,6 +30,7 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 
 **Things that go wrong**
 - `odd.mjs`, `replay.mjs`: quitting, rotating, double clicks and restarts at bad moments
+- `odd2.mjs dir w h`: the same for the jokes from Dec 31: going Home, turning the phone, kicking or running off in the middle of each
 - `comeback.mjs`: leaving the page on a phone and coming back, with every way the sound can break
 - `soundfuzz.mjs`: the sound against a pretend phone that does everything wrong at random
 - `offline.mjs`: the connection is gone in the middle of the game
@@ -45,4 +46,5 @@ Most take a folder name inside `/home/user/build`, a width, a height, and `26`, 
 - `tour.mjs`: the whole game as pictures, a few seconds apart
 - `walkby.mjs`: a walk through the park with nobody to talk to
 - `jokes.mjs`: the posture, the button on the pole, Doug's gag and the super move in the last fight
+- `twins.mjs`, `twins.py`: the same film from two versions of the game with the same random numbers, and how much the pictures differ. For changes that nobody should see
 - `title.mjs`, `gplay.mjs`: the start screen over time, and right after Play

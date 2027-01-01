@@ -8,7 +8,7 @@ const PX=170,JW=2760,JH=930,jx=x=>x/PX,jy=y=>(JH-y)/PX,WIN=i=>jx(800+185*i),WY=j
 const SEATS=['tre','ant','dou','tri','lac','rei','b'];
 export function makeTrip(X){
   const{G,scene,cam,crew,ui,sfx,AX}=X,S=new T.Scene,C=new T.OrthographicCamera(-1,1,1,-1,-50,50),by=n=>crew.find(c=>c.n===n);let P=null,sv=null,pend=null,ph='',t=0,W=1,H=1,li=-1,lt=0,on=0,ry=null,hat=null,cx=0,cy=0,vh=9,cut=1,fr=null,sh=0,said=0,lost=0;
-  const mat=(t,o={})=>new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,...o});
+  const mat=(t,o={})=>new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,forceSinglePass:true,...o});
   // a whole picture, w metres wide, standing on its bottom edge
   const pic=(t,w,o,root=S)=>{const h=w*t.image.height/t.image.width,g=new T.PlaneGeometry(w,h);g.translate(0,h/2,0);const m=new T.Mesh(g,mat(t));m.renderOrder=o;m.w=w;m.h=h;root.add(m);return m};
   // a small thing off the sheet
@@ -32,7 +32,7 @@ export function makeTrip(X){
     q.order(9.2);q.root.position.set(x,-.02,Z);q.root.visible=false;scene.add(q.root);X.fresh(q.root);let e=0;
     return{step(dt){if(t<1.32)return;if(!e){X.puff(12,1.5,0,x);sfx('land')}e+=dt;sh.visible=q.root.visible=true;q.root.scale.x=Math.max(.06,ss(0,.16,e));q.nod=(ss(1.5,1.9,e)-ss(3.0,3.4,e))*-.12;q.step(dt);X.rei.stare=ss(.5,.9,e)*STARE}}};
   const ART=['jet','trip','sunset','clsea','harbor','dock','judge'],F={get on(){return on},get phase(){return ph},get ready(){return!!P},get lost(){return lost},S,C,get cast(){return L},
-    files:ART.map(n=>`s/${n}.webp`),load(){return pend??=Promise.all([...ART.map(async n=>[n,await load(`s/${n}.webp`)]),document.fonts?.load('800 20px Cinz','BOYS').catch(()=>{})]).then(a=>{P=Object.fromEntries(a.filter(Array.isArray).filter(q=>typeof q[0]==='string'));for(const k in P)G.initTexture(P[k])}).catch(e=>{lost=1;console.error('trip',e)})},
+    files:ART.map(n=>`s/${n}.webp`),load(){return pend??=Promise.all([...ART.map(async n=>[n,await load(`s/${n}.webp`)]),document.fonts?.load('800 20px Cinz','BOYS').catch(()=>{})]).then(a=>{P=Object.fromEntries(a.filter(Array.isArray).filter(q=>typeof q[0]==='string'));P.clsea.wrapS=T.RepeatWrapping;for(const k in P)G.initTexture(P[k])}).catch(e=>{lost=1;console.error('trip',e)})},
     size(w,h){W=w;H=h},
     // ---- shot one: it comes in low over the outfield and stops behind everybody
     field(){on=1;ph='field';t=0;const j=A.f=jet(scene,1.24);j.position.set(AX-40,0,-9);j.scale.setScalar(.92);j.all.forEach((m,i)=>{m.renderOrder=1.24+i*.002;m.material.depthTest=true;m.material.alphaTest=.02;if(m.material.map)m.material.color.setRGB(.62,.55,.74)});j.all[0].material.color.setRGB(1.05,.95,.80);j.all[1].material.color.setHex(0xe8b46c);ui.cine(1);ui.skip?.(1);A.v=visitor();ui.lux?.('Boys Trip');sfx('jet');X.music('lux')},

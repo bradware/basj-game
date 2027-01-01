@@ -8,11 +8,11 @@ const TW=[1223,1196],MAN={j:{at:[2,2,524,1192],top:0,foot:.989,mid:.602},g:{at:[
 export function painted(map,n,h,cut){
   const M=MAN[n],[ax,ay,aw,ah]=M.at,k=h/((M.foot-M.top)*ah),W=aw*k,H=ah*k,root=new T.Group,G=[],at=(u,v)=>[(u-M.mid)*W,(M.foot-v)*H];
   const sheet=(v0,v1)=>{const g=new T.PlaneGeometry(1,1,NX,NY),p=g.attributes.position,q=g.attributes.uv,B=[];for(let i=0;i<p.count;i++){const u=q.getX(i),v=v0+(1-q.getY(i))*(v1-v0),[x,y]=at(u,v);B.push([u,v,x,y]);p.setXYZ(i,x,y,0);q.setXY(i,(ax+u*aw)/TW[0],1-(ay+v*ah)/TW[1])}
-    const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,alphaTest:.02,side:T.DoubleSide}));m.frustumCulled=false;G.push([g,B]);root.add(m);return m};
+    const m=new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,alphaTest:.02,side:T.DoubleSide,forceSinglePass:true}));m.frustumCulled=false;G.push([g,B]);root.add(m);return m};
   const line=cut==null?0:M.foot-cut*(M.foot-M.top),hi=cut==null?null:sheet(0,line),lo=sheet(line,1);let t=0,nd=0,lf=0;
   const F={root,body:lo,head:hi,h,nod:0,lift:0,wind:0,order(a,b=a){lo.renderOrder=a;if(hi)hi.renderOrder=b},
     // what is left of the roof around him
-    hole(w){const g=new T.PlaneGeometry(w,w*HOLE[3]/HOLE[2]),q=g.attributes.uv;g.translate(0,w*HOLE[3]/HOLE[2]/2,0);for(let i=0;i<4;i++)q.setXY(i,(HOLE[0]+q.getX(i)*HOLE[2])/TW[0],1-(HOLE[1]+(1-q.getY(i))*HOLE[3])/TW[1]);return new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}))},
+    hole(w){const g=new T.PlaneGeometry(w,w*HOLE[3]/HOLE[2]),q=g.attributes.uv;g.translate(0,w*HOLE[3]/HOLE[2]/2,0);for(let i=0;i<4;i++)q.setXY(i,(HOLE[0]+q.getX(i)*HOLE[2])/TW[0],1-(HOLE[1]+(1-q.getY(i))*HOLE[3])/TW[1]);return new T.Mesh(g,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))},
     // nod: the head leans over, right is plus. lift: how far the sign goes up. wind: a breeze that only the head notices
     step(dt){t+=dt;nd+=(F.nod-nd)*(1-Math.exp(-7*dt));lf+=(F.lift-lf)*(1-Math.exp(-14*dt));const br=sin(t*1.6),sw=sin(t*.75),r=-(nd+sw*.008+F.wind*(sin(t*17)*.010+sin(t*4.3)*.016)),c=cos(r)-1,s=sin(r),[px,py]=n==='j'?at(.602,.150):at(.501,.300),tl=n==='g'?sin(t*1.1)*.010+lf*.03*sin(t*9):0;
       for(const[g,B]of G){const p=g.attributes.position;for(let i=0;i<B.length;i++){const[u,v,x,y]=B[i];let X=x,Y=y;
@@ -26,7 +26,7 @@ export function painted(map,n,h,cut){
 // in the park they are simply there. When somebody comes past, up goes the sign, twice, and the tall one bends over to read it
 export function makeJudge(scene,blob,X=25.0){
   const Z=-2.25,all=new T.Group;let g=null,j=null,e=0,on=0;scene.add(all);
-  const put=(q,x,w)=>{q.root.position.set(x,-.02,Z);q.order(2.6);all.add(q.root);q.root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.material.color.set(0xfbf5ee);m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.material.map,alphaTest:.5,side:T.DoubleSide})}});blob(x+.02,Z+.05,w,.42)};
+  const put=(q,x,w)=>{q.root.position.set(x,-.02,Z);q.order(2.6);all.add(q.root);q.root.traverse(m=>{if(m.isMesh){m.castShadow=true;m.material.color.set(0xfbf5ee);m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.material.map,alphaTest:.5,side:T.DoubleSide,forceSinglePass:true})}});blob(x+.02,Z+.05,w,.42)};
   return{all,map:null,get ready(){return!!g},set(map){if(g)return;this.map=map;map.anisotropy=8;g=painted(map,'g',1.82);j=painted(map,'j',2.34);put(g,X,1.15);put(j,X+1.10,1.35);j.order(2.62)},
     // go: he shows it off now
     go(){if(g&&!on){on=1;e=0}},get busy(){return on},

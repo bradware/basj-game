@@ -72,15 +72,16 @@ WHO = {'ant': 'Anthony', 'lac': 'Lachie', 'rei': 'Rei', 'ban': 'Banjo Guy', 'dou
        'vid': 'Ryan', 'tri': 'Tripp', 'bra': 'Brad'}
 SITE_TOOLS = ['build.sh', 'add-head.py', 'game-head.html', 'upload.py']
 TESTS = '''antpint back back2 camjump comeback crew ctx dougloud early fight fightt film fred full geese gplay huh huhflick jam jokes jump keys kicks kicksign
-           mute mute-talk mutereal notch odd offline person person-mute prog replay runin safari skinfield skinscene skinshot skip snd songs soundfuzz still talk talkshot taps thumb title
-           titlereal touch tour trip ttl twirl walkby yell'''.split()
+           mute mute-talk mutereal notch odd odd2 offline person person-mute prog replay runin safari skinfield skinscene skinshot skip snd songs soundfuzz still talk talkshot taps thumb title
+           titlereal touch tour trip ttl twins twirl walkby yell'''.split()
 # nothing with one of these in it may go in
 PRIVATE = re.compile(rb'''/Users/|cmsg_|chan_[0-9A-Za-z]{8}|claude\.ai/|(?<=\w)@[\w-]+\.(com|net|org|me|io)\b
     |\bsk[_-][A-Za-z0-9_-]{20}|\bgh[pousr]_[A-Za-z0-9]{20}|github_pat_|\beyJ[\w-]{15,}\.|PRIVATE\ KEY''', re.X)
 # working notes in the code that quote someone: taken out here. A new one stops the copy until it is added
 NOTES = [(rb' Rule from the user: "[^"\n]*"\.', b''),
          (rb' The dollars are the user\'s call: "[^"\n]*"\.', b''),
-         (rb"the user's own joke: ", b'')]
+         (rb"the user's own joke: ", b''),
+         (rb"the jokes from the boys' chat", b'the jokes from Dec 31')]
 QUOTE = re.compile(rb'\bthe user\b')
 TEXT = ('.js', '.mjs', '.json', '.html', '.css', '.svg', '.py', '.sh', '.md', '')
 
@@ -285,6 +286,7 @@ for name in TESTS:
     if re.search(rf"\b({titles})\.mp3|\b{re.escape(songs[1][3:-4])}\b|['\"`/^(](au|vo)\\?/", text, re.I):
         sys.exit(f'tests/{name}.mjs still has an old sound name in it, nothing was copied')
     files[f'tests/{name}.mjs'] = text.encode()
+files['tests/twins.py'] = read('jam-src/tools2/twins.py')             # twins.mjs needs it
 files['tests/mixprobe.js'] = read('jam-src/tools2/mixprobe.js')       # dougloud.mjs needs it
 
 bad = []

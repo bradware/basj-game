@@ -8,7 +8,7 @@ let skinT,headT;
 // painted scales for the body, a painted head
 export const snakeSkin=(a,b)=>{a.wrapS=T.RepeatWrapping;skinT=a;headT=b};
 export function snake(order,behind,wide,ink){const root=new T.Group,N=110,rib=(o,m)=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));const uv=new Float32Array(N*4);for(let i=0;i<N;i++){uv[i*4]=uv[i*4+2]=i/N*3.0;uv[i*4+1]=1;uv[i*4+3]=0}g.setAttribute('uv',new T.BufferAttribute(uv,2));const q=new T.Mesh(g,m);q.frustumCulled=false;q.renderOrder=o;root.add(q);return q},
-    mat=o=>new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,...o}),I=(a,b)=>{const l=[];for(let i=a;i<b-1;i++)l.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);return l};
+    mat=o=>new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,...o}),I=(a,b)=>{const l=[];for(let i=a;i<b-1;i++)l.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);return l};
   const A=behind[0]*N|0,B=behind[1]*N|0,S=[];for(const[a,b,o]of[[0,A+1,order+1],[A,B+1,order-1.5],[B,N,order+1.2]]){const k=rib(o,mat({color:0x1c1214})),s=rib(o+.05,mat({map:skinT}));k.geometry.setIndex(I(a,b));s.geometry.setIndex(I(a,b));S.push([k,ink],[s,0])}
   const head=new T.Mesh(new T.PlaneGeometry(1,145/401),mat({map:headT}));head.renderOrder=order+1.6;const tongue=new T.Mesh(new T.PlaneGeometry(1,1),mat({map:canv(128,64,x=>{x.strokeStyle='#b3202c';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(126,32);x.lineTo(56,32);x.lineTo(8,10);x.moveTo(56,32);x.lineTo(8,54);x.stroke()})}));tongue.renderOrder=order+1.4;root.add(head,tongue);
   let t=Math.random()*9;const C=new T.CatmullRomCurve3([],false,'centripetal'),p=new T.Vector3,q=new T.Vector3;
