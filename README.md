@@ -1,4 +1,4 @@
-# Big Apple Sports Jam: THE GAME
+# bigapplesportsjam.com
 
 A side-scrolling comedy game based on the *Big Apple Sports Jam* mockumentary. You are Brad, the guy who organizes softball in Prospect Park. Say hey to the boys, grab oranges and watch your step, while a camera man follows you around. **Watch it** plays the whole thing by itself, like a movie.
 
