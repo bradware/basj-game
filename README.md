@@ -41,10 +41,6 @@ bash site-tools/build.sh ../basj-site
 
 This makes a new folder with the whole website in it: the home page and the game with all its sound. To put it online, make a new deployment in the site's Cloudflare Pages project and drop that folder in. Nothing happens to the website by itself when this repo changes.
 
-## Rights
-
-This is a personal project, shared so you can look at it. The characters are based on real people, so please don't reuse their likeness, the art or the music.
-
 ## Bringing in a new version
 
 1. Put the new version on the website first.
